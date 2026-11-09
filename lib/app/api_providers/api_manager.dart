@@ -16,8 +16,6 @@ class APIManager {
     print("Calling parameters: $param");
     //headerData["remark"] = "Agent";
 
-    print("Calling header: $headerData");
-
     var responseJson;
     try {
       final response =
@@ -209,7 +207,6 @@ class APIManager {
     headerData["Authorization"] =
         "Bearer ${Get.find<AuthService>().currentUser.value.data!.token}";
     headerData["Accept"] = "application/json";
-    print('token: $headerData');
 
     try {
       final response = await http.get(Uri.parse(url), headers: headerData);
@@ -251,7 +248,6 @@ class APIManager {
         "Bearer ${Get.find<AuthService>().currentUser.value.data!.token}";
     headerData["Content-Type"] = "application/json";
     headerData["Accept"] = "application/json";
-    print('token: $headerData');
 
     try {
       final response = await http.post(

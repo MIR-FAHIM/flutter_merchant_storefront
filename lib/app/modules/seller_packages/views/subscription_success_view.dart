@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class SubscriptionSuccessView extends StatelessWidget {
-  const SubscriptionSuccessView({super.key});
+  const SubscriptionSuccessView({super.key, this.onReturn});
+
+  final VoidCallback? onReturn;
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +22,7 @@ class SubscriptionSuccessView extends StatelessWidget {
                   width: 120,
                   height: 120,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF34D399).withOpacity(0.12),
+                    color: const Color(0xFF34D399).withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
@@ -54,9 +56,7 @@ class SubscriptionSuccessView extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () {
-                      Get.offAllNamed(Routes.ROOT);
-                    },
+                    onPressed: onReturn ?? () => Get.offAllNamed(Routes.ROOT),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF34D399),
                       foregroundColor: Colors.black,
@@ -65,9 +65,9 @@ class SubscriptionSuccessView extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: const Text(
-                      'Back to Home',
-                      style: TextStyle(
+                    child: Text(
+                      onReturn == null ? 'Back to Home' : 'Back to Packages',
+                      style: const TextStyle(
                         fontWeight: FontWeight.w900,
                       ),
                     ),

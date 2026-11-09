@@ -1,7 +1,5 @@
 import 'package:ecom_delivery_flutter/app/api_providers/api_manager.dart';
 import 'package:ecom_delivery_flutter/app/api_providers/api_url.dart';
-import 'package:ecom_delivery_flutter/app/services/auth_service.dart';
-import 'package:get/get.dart';
 
 class SellerPackagesRepository {
   final APIManager _manager = APIManager();
@@ -46,25 +44,21 @@ class SellerPackagesRepository {
     return response;
   }
 
-  Future subscribeToPackage({
+  Future<Map<String, dynamic>> subscribeToPackage({
     required String storeId,
     required int packageId,
     required String billingCycle,
   }) async {
     final String url = '${ApiClient.stores}$storeId/subscription/subscribe';
 
-    var response = await _manager.postAPICallWithHeader(
+    return _manager.postJsonWithHeaderStatus(
       url,
       {
-        'subscription_package_id': packageId.toString(),
+        'subscription_package_id': packageId,
         'billing_cycle': billingCycle,
+        'return_to': 'merchant_app',
       },
-      {
-        'Authorization':
-            "Bearer ${Get.find<AuthService>().currentUser.value.data!.token!}",
-      },
+      {},
     );
-    print("data return subscribeToPackage $response");
-    return response;
   }
 }

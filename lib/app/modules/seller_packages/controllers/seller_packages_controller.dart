@@ -6,7 +6,6 @@ import 'package:ecom_delivery_flutter/app/services/auth_service.dart';
 import 'package:ecom_delivery_flutter/common/ui.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class SellerPackagesController extends GetxController
     with WidgetsBindingObserver {
@@ -129,7 +128,6 @@ class SellerPackagesController extends GetxController
   Future<void> fetchSellerProfilePackage(String userId) async {
     final response = await _repository.fetchSellerProfile(userId: userId);
 
-    print("seller profile 3453 $response");
     if (!_handleApiError(response, showSnackbar: false)) return;
 
     final body = _bodyMap(response['body']);
@@ -232,26 +230,41 @@ class SellerPackagesController extends GetxController
         billingCycle: package.billingCycleText,
       );
 
-      final body = response['data'];
-      final paymentRequired = body['payment_required'];
+      if (!_handleApiError(response)) return;
+
+      final envelope = _bodyMap(response['body']);
+      final body = _bodyMap(envelope['data']);
+      if (body.isEmpty || !body.containsKey('payment_required')) {
+        throw StateError('The server did not return a subscription result.');
+      }
+
+      final paymentRequired = _toBool(body['payment_required']);
       final paymentUrl = body['payment_url']?.toString();
 
-      print("43726 $paymentRequired ------ $paymentUrl ");
-
       if (paymentRequired) {
-        Get.toNamed(
+        final uri = Uri.tryParse(paymentUrl ?? '');
+        if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+          throw StateError(
+            'The payment gateway did not return a valid checkout URL.',
+          );
+        }
+
+        await Get.toNamed(
           Routes.WEBVIEW,
           arguments: {
-            'paymentURL': paymentUrl,
+            'paymentURL': uri.toString(),
             'title': 'Subscription Payment',
+            if (body['merchant_app_return'] == true)
+              'merchantPaymentId': body['payment_id'],
           },
         );
+        await fetchStoreSubscription();
         return;
       }
 
       Get.showSnackbar(
         Ui.SuccessSnackBar(
-          message: body['message']?.toString() ??
+          message: envelope['message']?.toString() ??
               'Subscription activated successfully',
           title: 'Success'.tr,
         ),
@@ -319,6 +332,18 @@ class SellerPackagesController extends GetxController
     if (statusCode == 403) return 'You do not have permission.';
     if (statusCode == 404) return 'Store or package not found.';
     if (statusCode == 422) return _validationMessage(body);
+    if (statusCode == 502) {
+      final map = _bodyMap(body);
+      final message = map['message']?.toString().trim();
+      final errors = _bodyMap(map['errors']);
+      final paymentId = errors['payment_id'];
+      final description = message == null || message.isEmpty
+          ? 'The payment gateway is unavailable. Please try again later.'
+          : message;
+      return paymentId == null
+          ? description
+          : '$description (Payment attempt #$paymentId)';
+    }
     if (statusCode >= 500) return 'Something went wrong. Please try again.';
 
     final map = _bodyMap(body);

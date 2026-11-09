@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:get/get.dart';
 
+import '../../seller_packages/views/subscription_success_view.dart';
 import '../controllers/webview_controller.dart';
 
 class WebviewView extends GetView<WebviewController> {
+  const WebviewView({super.key});
+
   @override
   Widget build(BuildContext context) {
     return WillPopScope(
@@ -24,10 +27,9 @@ class WebviewView extends GetView<WebviewController> {
             children: [
               InAppWebView(
                 key: GlobalKey(),
-                initialOptions: InAppWebViewGroupOptions(
-                  crossPlatform: InAppWebViewOptions(
-                    transparentBackground: true,
-                  ),
+                initialSettings: InAppWebViewSettings(
+                  transparentBackground: true,
+                  useShouldOverrideUrlLoading: controller.usesMerchantReturn,
                 ),
                 initialUrlRequest: URLRequest(
                   url: WebUri(controller.paymentUrl.value),
@@ -35,7 +37,23 @@ class WebviewView extends GetView<WebviewController> {
                 onWebViewCreated: (InAppWebViewController webController) {
                   controller.setWebViewController(webController);
                 },
-                onProgressChanged: (InAppWebViewController webController, int progress) {
+                shouldOverrideUrlLoading: (webController, action) async {
+                  final request = action.request;
+                  if (action.isForMainFrame == true &&
+                      (request.method ?? 'GET').toUpperCase() == 'GET' &&
+                      controller
+                          .handleMerchantReturn(request.url?.toString())) {
+                    return NavigationActionPolicy.CANCEL;
+                  }
+                  return NavigationActionPolicy.ALLOW;
+                },
+                onLoadStop: (webController, uri) {
+                  if (controller.usesMerchantReturn) {
+                    controller.handleMerchantReturn(uri?.toString());
+                  }
+                },
+                onProgressChanged:
+                    (InAppWebViewController webController, int progress) {
                   controller.progress.value = progress / 100;
                 },
                 onUpdateVisitedHistory: (
@@ -51,6 +69,19 @@ class WebviewView extends GetView<WebviewController> {
                     ? LinearProgressIndicator(value: controller.progress.value)
                     : const SizedBox(),
               ),
+              Obx(() {
+                final result = controller.merchantResult.value;
+                if (result == null) return const SizedBox.shrink();
+
+                return Positioned.fill(
+                  child: result == MerchantPaymentResult.success
+                      ? SubscriptionSuccessView(onReturn: () => Get.back())
+                      : _MerchantReturnView(
+                          result: result,
+                          onRefresh: controller.refreshMerchantPayment,
+                        ),
+                );
+              }),
             ],
           ),
         ),
@@ -59,3 +90,46 @@ class WebviewView extends GetView<WebviewController> {
   }
 }
 
+class _MerchantReturnView extends StatelessWidget {
+  const _MerchantReturnView({required this.result, required this.onRefresh});
+
+  final MerchantPaymentResult result;
+  final VoidCallback onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final checking = result == MerchantPaymentResult.checking;
+    final pending = result == MerchantPaymentResult.pending;
+    final title = checking
+        ? 'Checking payment'
+        : pending
+            ? 'Payment confirmation pending'
+            : 'Payment could not be completed';
+
+    return Material(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (checking) const CircularProgressIndicator(),
+              const SizedBox(height: 16),
+              Text(title, textAlign: TextAlign.center),
+              if (pending)
+                TextButton(
+                  onPressed: onRefresh,
+                  child: const Text('Check payment status'),
+                ),
+              if (!checking)
+                FilledButton(
+                  onPressed: () => Get.back(),
+                  child: const Text('Back to Packages'),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

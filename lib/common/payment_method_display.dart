@@ -6,6 +6,7 @@ String paymentMethodLabel(String? method) {
     case 'cod':
       return 'paymentDisplay.cash'.tr;
     case 'aamarpay':
+    case 'sslcommerz':
       return 'paymentDisplay.online'.tr;
     case 'bkash':
     case 'nagad':
