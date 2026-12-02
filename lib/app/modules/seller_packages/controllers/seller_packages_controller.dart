@@ -205,7 +205,12 @@ class SellerPackagesController extends GetxController
     }
   }
 
-  Future<void> subscribe(SubscriptionPackage package) async {
+  Future<void> subscribe(
+    SubscriptionPackage package, {
+    required bool policyAccepted,
+  }) async {
+    if (!policyAccepted) return;
+
     if (selectedStoreId.isEmpty) {
       Get.showSnackbar(
         Ui.ErrorSnackBar(message: 'Please select a store first.'),

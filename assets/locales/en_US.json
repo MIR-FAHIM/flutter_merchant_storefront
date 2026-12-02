@@ -570,6 +570,20 @@
     "empty": "No ledger entries for this period.",
     "expectedCash": "Expected cash at day end"
   },
+  "packageAgreement": {
+    "title": "Review package policies",
+    "statement": "I have read and agree to the Terms & Conditions, Privacy Policy, and Return & Refund Policy.",
+    "prefix": "I have read and agree to the ",
+    "terms": "Terms & Conditions",
+    "separator": ", ",
+    "privacy": "Privacy Policy",
+    "and": ", and ",
+    "refunds": "Return & Refund Policy",
+    "suffix": ".",
+    "hint": "Please agree to the policies to continue.",
+    "cancel": "Cancel",
+    "confirm": "Agree & Continue"
+  },
   "orderCard": {
     "customer": "Customer",
     "product": "Product",

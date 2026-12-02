@@ -1,6 +1,8 @@
 import 'package:ecom_delivery_flutter/app/models/seller_store_model.dart';
+import 'package:ecom_delivery_flutter/app/models/subscription_package_model.dart';
 import 'package:ecom_delivery_flutter/app/modules/seller_packages/controllers/seller_packages_controller.dart';
 import 'package:ecom_delivery_flutter/app/modules/seller_packages/views/widgets/subscription_package_card.dart';
+import 'package:ecom_delivery_flutter/app/modules/seller_packages/views/widgets/package_policy_agreement_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -115,9 +117,14 @@ class SellerPackagesView extends GetView<SellerPackagesController> {
                         package: package,
                         isCurrent: controller.isCurrentPackage(package),
                         isLoading: controller.isSubscribing(package),
-                        onSubscribe: controller.subscribingPackageId.value != null
-                            ? null
-                            : () => controller.subscribe(package),
+                            onSubscribe:
+                                controller.subscribingPackageId.value != null
+                                    ? null
+                                    : () => _confirmPackageAgreement(
+                                          context,
+                                          controller,
+                                          package,
+                                        ),
                       );
                     }),
                 ],
@@ -127,6 +134,21 @@ class SellerPackagesView extends GetView<SellerPackagesController> {
         }),
       ),
     );
+  }
+}
+
+Future<void> _confirmPackageAgreement(
+  BuildContext context,
+  SellerPackagesController controller,
+  SubscriptionPackage package,
+) async {
+  final accepted = await showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const PackagePolicyAgreementDialog(),
+  );
+  if (accepted == true) {
+    await controller.subscribe(package, policyAccepted: true);
   }
 }
 
