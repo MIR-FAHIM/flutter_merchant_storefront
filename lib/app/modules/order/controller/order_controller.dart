@@ -1,4 +1,6 @@
 import 'package:ecom_delivery_flutter/app/models/order/order_list_model.dart';
+import 'package:ecom_delivery_flutter/app/modules/baki/controllers/baki_controller.dart';
+import 'package:ecom_delivery_flutter/app/repositories/baki_repository.dart';
 
 import 'package:ecom_delivery_flutter/app/modules/root/controllers/root_controller.dart';
 import 'package:ecom_delivery_flutter/app/repositories/order_rep.dart';
@@ -493,6 +495,117 @@ class OrderController extends GetxController {
       debugPrint('loadOrderStatuses error: $e');
     } finally {
       isStatusLoading.value = false;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Mark order as Baki (due)
+  // ---------------------------------------------------------------------------
+
+  final RxBool isMarkingBaki = false.obs;
+
+  int? bakiCustomerIdFor(OrderInfo? order) {
+    final id = order?.userId ?? order?.user?.id;
+    return (id != null && id > 0) ? id : null;
+  }
+
+  bool isOrderInBaki(OrderInfo? order) {
+    if (order == null) return false;
+    if ((order.paymentMethod ?? '').toLowerCase() == 'baki') return true;
+    return (order.dueAmount ?? 0) > 0;
+  }
+
+  Future<bool> markOrderAsBaki({
+    required OrderInfo order,
+    required double amount,
+    DateTime? dueDate,
+    String? note,
+  }) async {
+    if (isMarkingBaki.value || order.id == null) return false;
+
+    if (bakiCustomerIdFor(order) == null) {
+      Get.snackbar(
+        'Customer required',
+        'This order has no registered customer, so it cannot be added to Baki Khata.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return false;
+    }
+    if (amount <= 0) return false;
+
+    final String? dueDateStr = dueDate == null
+        ? null
+        : '${dueDate.year}-${dueDate.month.toString().padLeft(2, '0')}-${dueDate.day.toString().padLeft(2, '0')}';
+
+    try {
+      isMarkingBaki.value = true;
+      final response = await BakiRepository().markOrderAsBaki(
+        storeId: shopId,
+        orderId: order.id!,
+        body: {
+          'amount': amount,
+          if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+          if (dueDateStr != null) 'due_date': dueDateStr,
+        },
+      );
+
+      final int statusCode = response['status_code'] is int ? response['status_code'] as int : 500;
+      final dynamic body = response['body'];
+
+      if (statusCode >= 200 && statusCode < 300) {
+        // Optimistic update; the refresh below brings the server's values.
+        final updated = order.copyWith(
+          paymentMethod: 'baki',
+          dueAmount: amount,
+          dueDate: dueDate,
+        );
+        if (selectedOrder.value?.id == order.id) {
+          selectedOrder.value = updated;
+        }
+        final idx = orders.indexWhere((o) => o.id == order.id);
+        if (idx != -1) {
+          orders[idx] = updated;
+          orders.refresh();
+        }
+
+        if (Get.isRegistered<BakiController>()) {
+          Get.find<BakiController>().loadBakiSummary(showLoading: false);
+        }
+
+        Get.snackbar(
+          'Added to Baki Khata',
+          '৳${amount.toStringAsFixed(2)} recorded as due for this customer.',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+
+        getOrderDetails(order.id.toString());
+        return true;
+      }
+
+      // 409: already recorded (e.g. by another device) - refresh to show it.
+      if (statusCode == 409) {
+        getOrderDetails(order.id.toString());
+      }
+
+      String message = 'Failed to add order to Baki Khata';
+      if (body is Map) {
+        final errors = body['errors'];
+        if (errors is Map && errors.isNotEmpty) {
+          final first = errors.values.first;
+          message = (first is List && first.isNotEmpty ? first.first : first).toString();
+        }
+        if (body['message'] != null && (errors == null || statusCode != 422)) {
+          message = body['message'].toString();
+        }
+      }
+      Get.snackbar('Error', message, snackPosition: SnackPosition.BOTTOM);
+      return false;
+    } catch (e) {
+      debugPrint('markOrderAsBaki error: $e');
+      Get.snackbar('Error', e.toString(), snackPosition: SnackPosition.BOTTOM);
+      return false;
+    } finally {
+      isMarkingBaki.value = false;
     }
   }
 

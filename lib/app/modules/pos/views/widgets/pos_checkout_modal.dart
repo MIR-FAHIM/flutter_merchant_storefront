@@ -1,4 +1,4 @@
-import 'package:ecom_delivery_flutter/app/models/baki/baki_summary_model.dart';
+import 'package:ecom_delivery_flutter/app/modules/baki/controllers/baki_controller.dart';
 import 'package:ecom_delivery_flutter/app/models/pos/pos_cart_model.dart';
 import 'package:ecom_delivery_flutter/app/models/seller_customer_list_model.dart';
 import 'package:ecom_delivery_flutter/app/modules/pos/controllers/pos_cart_controller.dart';
@@ -151,11 +151,8 @@ class _PosCheckoutModalState extends State<PosCheckoutModal> {
         final response = await BakiRepository().fetchBakiSummary(storeId: storeId);
         final statusCode = response['status_code'] as int? ?? 500;
         if (statusCode >= 200 && statusCode < 300) {
-          final body = response['body'];
-          if (body is Map && body['data'] is Map) {
-            final bakiSummary = BakiSummaryData.fromJson(
-              Map<String, dynamic>.from(body['data']),
-            );
+          final bakiSummary = BakiController.parseSummaryBody(response['body']);
+          if (bakiSummary != null) {
             for (final bCust in bakiSummary.customers) {
               if (bCust.customerId != null && !loaded.any((c) => c.id == bCust.customerId)) {
                 loaded.add(PosCustomerItem(
