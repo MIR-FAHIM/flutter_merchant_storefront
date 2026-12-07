@@ -75,7 +75,11 @@ class WebviewView extends GetView<WebviewController> {
 
                 return Positioned.fill(
                   child: result == MerchantPaymentResult.success
-                      ? SubscriptionSuccessView(onReturn: () => Get.back())
+                      ? SubscriptionSuccessView(
+                          onReturn: () => Get.back(),
+                          title: controller.successTitle,
+                          message: controller.successMessage,
+                        )
                       : _MerchantReturnView(
                           result: result,
                           onRefresh: controller.refreshMerchantPayment,

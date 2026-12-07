@@ -236,6 +236,110 @@ class SellerTipsData {
       ],
     ),
     SellerTip(
+      id: 'cash-calculator',
+      icon: Icons.calculate_outlined,
+      title: 'ক্যাশ ক্যালকুলেটর দিয়ে দ্রুত বিক্রি',
+      summary:
+          'পণ্য খুঁজে POS করার দরকার নেই। দোকানের ক্যালকুলেটরের মতো দাম যোগ করুন, টাকা নিন আর ফেরত কত দেবেন তা সাথে সাথে দেখুন। সব বিক্রি ক্যাশ ফ্লো তে জমা হয়।',
+      estimatedTime: '২ মিনিট',
+      actionLabel: 'ক্যালকুলেটর খুলুন',
+      actionRoute: Routes.CASH_CALCULATOR,
+      steps: [
+        SellerTipStep(
+          title: 'ক্যাশ ক্যালকুলেটর খুলুন',
+          description: 'ড্যাশবোর্ডের মেনু থেকে "ক্যাশ ক্যালকুলেটর" চাপুন।',
+        ),
+        SellerTipStep(
+          title: 'দাম লিখে + চাপুন',
+          description:
+              'প্রতিটি পণ্যের দাম লিখে + চাপুন। নিচে মোট টাকা আর মোট পণ্যের সংখ্যা দেখা যাবে।',
+          note: 'কিছু না লিখে + চাপলে আগের দামটি আবার যোগ হবে।',
+        ),
+        SellerTipStep(
+          title: 'একই পণ্য কয়েকটি হলে ×',
+          description: 'দাম লিখে × চাপুন, সংখ্যা লিখে + চাপুন। যেমন: 120 × 3 +',
+        ),
+        SellerTipStep(
+          title: 'ছাড় দিলে −',
+          description: 'ছাড়ের পরিমাণ লিখে − চাপুন। মোট থেকে কমে যাবে।',
+        ),
+        SellerTipStep(
+          title: 'ভুল হলে ঠিক করুন',
+          description:
+              '⌫ চাপলে শেষ সংখ্যা মুছে যায়। খালি অবস্থায় ⌫ চাপলে শেষ লাইন আবার এডিট করা যায়। লাইনের পাশের +/− দিয়ে সংখ্যা বদলান।',
+        ),
+        SellerTipStep(
+          title: 'টাকা নিন চাপুন',
+          description:
+              'কাস্টমার যে নোট দিলেন সেটি চাপুন (যেমন +৳500)। একাধিক নোট দিলে প্রতিটি চাপুন। ঠিক টাকা দিলে খালি রাখুন।',
+        ),
+        SellerTipStep(
+          title: 'ফেরত দিন',
+          description:
+              'কত টাকা ফেরত দিতে হবে আর ক্যাশবক্স থেকে কোন কোন নোট দেবেন তা দেখাবে।',
+        ),
+        SellerTipStep(
+          title: 'ক্যাশবক্সে জমা করুন',
+          description:
+              'চাইলে কাস্টমারের নাম দিন, তারপর "ক্যাশবক্সে জমা করুন" চাপুন। আজকের মোট বিক্রি উপরে দেখা যাবে।',
+          note: 'ইন্টারনেট না থাকলেও বিক্রি ফোনে জমা থাকে, পরে নিজে থেকে সার্ভারে যায়।',
+        ),
+      ],
+    ),
+    SellerTip(
+      id: 'baki',
+      icon: Icons.history_edu_outlined,
+      title: 'কিভাবে বাকি যুক্ত করবেন',
+      summary:
+          'Customer পরে টাকা দেবে এমন বিক্রি Baki Khata তে লিখে রাখুন। এতে কার কাছে কত টাকা বাকি তা সবসময় হিসাব থাকবে।',
+      estimatedTime: '৩ মিনিট',
+      actionLabel: 'বাকি খাতা খুলুন',
+      actionRoute: Routes.BAKI_KHATA,
+      steps: [
+        SellerTipStep(
+          title: 'Baki Khata খুলুন',
+          description: 'Dashboard বা menu থেকে Baki Khata তে যান।',
+        ),
+        SellerTipStep(
+          title: 'Add Baki চাপুন',
+          description: 'স্ক্রিনের নিচে ডান দিকের লাল Add Baki বাটন চাপুন।',
+        ),
+        SellerTipStep(
+          title: 'Customer নির্বাচন করুন',
+          description:
+              'নাম বা ফোন নম্বর দিয়ে search করে customer বেছে নিন। আগের বাকি থাকলে নামের পাশে দেখা যাবে।',
+        ),
+        SellerTipStep(
+          title: 'নতুন customer হলে যোগ করুন',
+          description:
+              '+ Add New Customer চাপুন, নাম ও ফোন নম্বর দিন, তারপর Save & Continue চাপুন।',
+          note: 'Customer টি আপনার customer list এও সংরক্ষিত হবে।',
+        ),
+        SellerTipStep(
+          title: 'বাকির পরিমাণ ও নোট দিন',
+          description:
+              'বাকির টাকার পরিমাণ লিখুন, চাইলে টাকা দেওয়ার শেষ তারিখ (Due Date) দিন, এবং কী কারণে বাকি তা নোটে লিখুন।',
+          note: 'নোট দেওয়া বাধ্যতামূলক।',
+        ),
+        SellerTipStep(
+          title: 'Add Baki Entry চাপুন',
+          description:
+              'Save হলে customer টি Baki Khata list এ দেখা যাবে, সাথে মোট বাকির পরিমাণ।',
+        ),
+        SellerTipStep(
+          title: 'POS বা order থেকেও বাকি রাখতে পারেন',
+          description:
+              'POS checkout এ payment method Baki দিন, অথবা online order এর details পেজে Mark as Baki (Due) চাপুন।',
+          note: 'Order থেকে বাকি রাখতে customer এর account থাকতে হবে।',
+        ),
+        SellerTipStep(
+          title: 'টাকা পেলে Collect চাপুন',
+          description:
+              'Customer টাকা দিলে Baki Khata তে তার নামের পাশে Collect চাপুন। বাকি আপনাআপনি কমে যাবে।',
+        ),
+      ],
+    ),
+    SellerTip(
       id: 'daily-checklist',
       icon: Icons.fact_check_outlined,
       title: 'প্রতিদিন কী কী চেক করবেন',

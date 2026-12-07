@@ -35,6 +35,18 @@ class BakiRepository {
     return response;
   }
 
+  /// E. Mark an existing order as Baki (links the ledger entry to the order
+  /// and updates the order's payment fields server-side)
+  Future<Map<String, dynamic>> markOrderAsBaki({
+    required String storeId,
+    required int orderId,
+    required Map<String, dynamic> body,
+  }) async {
+    final url = ApiClient.bakiMarkOrder(storeId, orderId);
+    final response = await _apiManager.postJsonWithHeaderStatus(url, body, {});
+    return response;
+  }
+
   /// D. Quick Add Baki
   Future<Map<String, dynamic>> quickAddBaki({
     required String storeId,

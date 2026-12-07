@@ -2,6 +2,7 @@ import 'package:ecom_delivery_flutter/app/models/baki/baki_summary_model.dart';
 import 'package:ecom_delivery_flutter/app/modules/baki/controllers/baki_controller.dart';
 import 'package:ecom_delivery_flutter/app/modules/baki/views/widgets/collect_payment_bottom_sheet.dart';
 import 'package:ecom_delivery_flutter/app/modules/baki/views/widgets/quick_add_baki_bottom_sheet.dart';
+import 'package:ecom_delivery_flutter/app/modules/baki/views/widgets/select_baki_customer_bottom_sheet.dart';
 import 'package:ecom_delivery_flutter/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -52,6 +53,17 @@ class BakiKhataScreen extends GetView<BakiController> {
             tooltip: 'common.refresh'.tr,
           ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'baki_add_fab',
+        backgroundColor: const Color(0xFFE53935),
+        foregroundColor: Colors.white,
+        onPressed: () => SelectBakiCustomerBottomSheet.show(context, controller),
+        icon: const Icon(Icons.note_add_rounded),
+        label: Text(
+          'baki.addBaki'.tr,
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
       ),
       body: Obx(() {
         final summary = controller.bakiSummary.value;
@@ -331,7 +343,7 @@ class BakiKhataScreen extends GetView<BakiController> {
 
     return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 88),
       itemCount: customers.length,
       itemBuilder: (context, index) {
         final customer = customers[index];
@@ -598,7 +610,7 @@ class BakiKhataScreen extends GetView<BakiController> {
 
     return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 88),
       itemCount: entries.length,
       itemBuilder: (context, index) {
         final entry = entries[index];

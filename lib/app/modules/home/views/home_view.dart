@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:ecom_delivery_flutter/app/api_providers/company_data.dart';
 import 'package:ecom_delivery_flutter/app/models/dashboard_model.dart';
-import 'package:ecom_delivery_flutter/app/modules/seller_tips/views/seller_tips_list_view.dart';
+import 'package:ecom_delivery_flutter/app/modules/home/views/widgets/dashboard_menu_sections.dart';
 import 'package:ecom_delivery_flutter/app/routes/app_pages.dart';
 import 'package:ecom_delivery_flutter/app/services/auth_service.dart';
 import 'package:ecom_delivery_flutter/common/Color.dart';
@@ -85,32 +85,39 @@ class HomeView extends GetView<HomeController> {
             elevation: 0,
             backgroundColor: const Color(0xFF111213),
             iconTheme: const IconThemeData(color: Colors.white),
-            title: ElevatedButton(
+            title: ElevatedButton.icon(
               onPressed: () {
-              Get.toNamed(Routes.SELLER_CUSTOMER_ADD);
+                Get.toNamed(Routes.CASH_CALCULATOR);
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.white,
                 foregroundColor: Colors.black,
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
                 elevation: 0,
               ),
-              child: const Text(
-                'কাস্টমার যুক্ত করুন',
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 12,
-                  color: Colors.black
+              icon:  SizedBox(
+                height: 16,
+                width: 16,
+                child: DashboardMenuIcon(
+                  asset: '$kDashboardIconDir/calculator.png',
                 ),
+              ),
+              label: const Text(
+                'ক্যালকুলেটর',
+                style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 11,
+                    color: Colors.black),
               ),
             ),
             actions: [
               const _PackagePurchasePrompt(),
               InkWell(
-                onTap:(){
+                onTap: () {
                   Get.toNamed(Routes.SELLER_CUSTOMER_LIST_VIEW);
                 },
                 child: Container(
@@ -121,10 +128,14 @@ class HomeView extends GetView<HomeController> {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Icons.supervised_user_circle, color: Colors.green),
+                  child:   DashboardMenuIcon(
+                  asset: '$kDashboardIconDir/customers.png',
+                ),
                 ),
               ),
-              SizedBox(width: 10,),
+              SizedBox(
+                width: 10,
+              ),
               Obx(
                 () => Padding(
                   padding: const EdgeInsets.only(right: 10),
@@ -137,8 +148,6 @@ class HomeView extends GetView<HomeController> {
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
-
-
                         Container(
                           height: 46,
                           width: 46,
@@ -147,7 +156,9 @@ class HomeView extends GetView<HomeController> {
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Icon(Icons.chat, color: Colors.green),
+                          child: DashboardMenuIcon(
+                            asset: '$kDashboardIconDir/chat.png',
+                          ),
                         ),
                         if (controller.unreadChatCount.value > 0)
                           Positioned(
@@ -185,8 +196,6 @@ class HomeView extends GetView<HomeController> {
                   ),
                 ),
               ),
-
-
               Container(
                 margin: const EdgeInsets.only(right: 14),
                 decoration: BoxDecoration(
@@ -284,104 +293,11 @@ class HomeView extends GetView<HomeController> {
 
                         const SizedBox(height: 22),
                         const _SectionTitle(
-                          title: "Quick Actions",
-                          subtitle: "Manage shop activity faster",
+                          title: "মেনু",
+                          subtitle: "যে কাজ করতে চান, সেটি বেছে নিন",
                         ),
                         const SizedBox(height: 12),
-                        GridView.count(
-                          crossAxisCount: 3,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          mainAxisSpacing: 10,
-                          crossAxisSpacing: 10,
-                          childAspectRatio: 1.05,
-                          children: [
-                            _QuickActionCard(
-                              title: "Orders",
-                              icon: Icons.receipt_long_outlined,
-                              color: const Color(0xFF34D399),
-                              onTap: () {
-                                Get.toNamed(Routes.MY_DELIVERY);
-                              },
-                            ),
-                            _QuickActionCard(
-                              title: "Products",
-                              icon: Icons.add_box_outlined,
-                              color: const Color(0xFF60A5FA),
-                              onTap: () {
-                                Get.toNamed(Routes.PRODUCT_LIST);
-                              },
-                            ),
-                            _QuickActionCard(
-                              title: "Categories",
-                              icon: Icons.category_outlined,
-                              color: const Color(0xFF8B5CF6),
-                              onTap: () {
-                                Get.toNamed(Routes.MARKETPLACE_CATEGORIES);
-                              },
-                            ),
-                            _QuickActionCard(
-                              title: "Chat",
-                              icon: Icons.forum_outlined,
-                              color: const Color(0xFF2DD4BF),
-                              onTap: () {
-                                Get.toNamed(Routes.SHOP_CHAT_CONVERSATIONS);
-                              },
-                            ),
-                            _QuickActionCard(
-                              title: "Earnings",
-                              icon: Icons.account_balance_wallet_outlined,
-                              color: const Color(0xFFFBBF24),
-                              onTap: () {
-                                Get.snackbar(
-                                  "Earnings",
-                                  "Connect earning page route here",
-                                  snackPosition: SnackPosition.BOTTOM,
-                                );
-                              },
-                            ),
-                            _QuickActionCard(
-                              title: "Packages",
-                              icon: Icons.workspace_premium_outlined,
-                              color: const Color(0xFFFBBF24),
-                              onTap: () {
-                                Get.toNamed(Routes.SELLER_PACKAGES);
-                              },
-                            ),
-                            _QuickActionCard(
-                              title: "Store QR",
-                              icon: Icons.qr_code_2_rounded,
-                              color: const Color(0xFF2DD4BF),
-                              onTap: () {
-                                Get.toNamed(Routes.SELLER_STORE_QR);
-                              },
-                            ),
-                            _QuickActionCard(
-                              title: "baki.title".tr,
-                              icon: Icons.account_balance_wallet_outlined,
-                              color: const Color(0xFFEF4444),
-                              onTap: () {
-                                Get.toNamed(Routes.BAKI_KHATA);
-                              },
-                            ),
-                            _QuickActionCard(
-                              title: "cashFlow.title".tr,
-                              icon: Icons.table_chart_outlined,
-                              color: const Color(0xFF10B981),
-                              onTap: () {
-                                Get.toNamed(Routes.SHOP_CASH_FLOW_REPORT);
-                              },
-                            ),
-                            _QuickActionCard(
-                              title: "Challenges",
-                              icon: Icons.emoji_events_outlined,
-                              color: const Color(0xFFF59E0B),
-                              onTap: () {
-                                Get.toNamed(Routes.CHALLENGES_LIST);
-                              },
-                            ),
-                          ],
-                        ),
+                        const DashboardMenuSectionsView(),
                         const SizedBox(height: 18),
                         Obx(
                           () => _SimpleProductLimitReportCard(
@@ -395,8 +311,6 @@ class HomeView extends GetView<HomeController> {
                           ),
                         ),
                         const SizedBox(height: 18),
-
-
 
                         const _SectionTitle(
                           title: "Order Period Summary",
@@ -444,8 +358,7 @@ class _PackagePurchasePrompt extends StatefulWidget {
   const _PackagePurchasePrompt();
 
   @override
-  State<_PackagePurchasePrompt> createState() =>
-      _PackagePurchasePromptState();
+  State<_PackagePurchasePrompt> createState() => _PackagePurchasePromptState();
 }
 
 class _PackagePurchasePromptState extends State<_PackagePurchasePrompt> {
@@ -475,7 +388,8 @@ class _PackagePurchasePromptState extends State<_PackagePurchasePrompt> {
     if (!mounted || _handledThisVisit || _dialogIsOpen) return;
 
     final profile = _controller.profileData.value;
-    final profileHasLoaded = profile.id != null || profile.mustBuyPackage != null;
+    final profileHasLoaded =
+        profile.id != null || profile.mustBuyPackage != null;
     if (!profileHasLoaded) return;
 
     _handledThisVisit = true;
@@ -666,7 +580,6 @@ class _StoreQrQuickBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -679,7 +592,6 @@ class _StoreQrQuickBanner extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-
               ],
             ),
           ),
@@ -696,7 +608,8 @@ class _StoreQrQuickBanner extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.share_rounded, size: 14, color: Colors.white),
+                  const Icon(Icons.share_rounded,
+                      size: 14, color: Colors.white),
                   const SizedBox(width: 5),
                   Text(
                     "Show QR".tr,
@@ -958,7 +871,8 @@ class _DashboardHeroCardState extends State<_DashboardHeroCard> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.table_chart_outlined, color: Colors.white, size: 16),
+                  const Icon(Icons.table_chart_outlined,
+                      color: Colors.white, size: 16),
                   const SizedBox(width: 8),
                   Text(
                     'cashFlow.viewFullLedger'.tr,
@@ -969,7 +883,8 @@ class _DashboardHeroCardState extends State<_DashboardHeroCard> {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 14),
+                  const Icon(Icons.arrow_forward_rounded,
+                      color: Colors.white, size: 14),
                 ],
               ),
             ),
@@ -1054,7 +969,6 @@ class _SimpleOrderReportCard extends StatelessWidget {
     required this.onTap,
     required this.onRetry,
   });
-
 
   final ShopOrderSimpleReport? report;
   final bool isLoading;
@@ -1242,7 +1156,6 @@ class _SimpleProductLimitReportCard extends StatelessWidget {
         value: report?.totalProductAdded ?? 0,
         color: const Color(0xFF34D399),
       ),
-
     ];
     final canAddMore = report?.canAddMoreProduct ?? false;
 
@@ -1831,73 +1744,6 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-class _QuickActionCard extends StatelessWidget {
-  const _QuickActionCard({
-    required this.title,
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
-
-  final String title;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: const Color(0xFF1B1C1E),
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          height: 106,
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: const Color(0xFF2E3033),
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                height: 44,
-                width: 44,
-                decoration: BoxDecoration(
-                  color: color.withOpacity(0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  icon,
-                  color: color,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12.5,
-                  height: 1.2,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _ShopDashboardDrawer extends StatelessWidget {
   const _ShopDashboardDrawer();
 
@@ -1948,12 +1794,15 @@ class _ShopDashboardDrawer extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Obx(() {
-                            final homeController = Get.isRegistered<HomeController>()
-                                ? Get.find<HomeController>()
-                                : null;
-                            final profileData = homeController?.profileData.value;
+                            final homeController =
+                                Get.isRegistered<HomeController>()
+                                    ? Get.find<HomeController>()
+                                    : null;
+                            final profileData =
+                                homeController?.profileData.value;
                             final packageName =
-                                profileData?.shop?.package?.package?.name ?? 'Free';
+                                profileData?.shop?.package?.package?.name ??
+                                    'Free';
 
                             return Text.rich(
                               TextSpan(
@@ -1981,82 +1830,47 @@ class _ShopDashboardDrawer extends StatelessWidget {
                     ),
                     _DrawerItem(
                       icon: Icons.dashboard_outlined,
-                      title: "shopDashboardDrawer.dashboard".tr,
+                      title: "ড্যাশবোর্ড",
                       color: AppColors.primaryColor,
                       onTap: () {
                         Navigator.pop(context);
                       },
                     ),
-                    _DrawerItem(
-                      icon: Icons.inventory_2_outlined,
-                      title: "shopDashboardDrawer.products".tr,
-                      color: const Color(0xFF60A5FA),
-                      onTap: () {
-                        Get.toNamed(Routes.PRODUCT_LIST);
-                      },
-                    ),
-                    _DrawerItem(
-                      icon: Icons.account_balance_wallet_outlined,
-                      title: "baki.title".tr,
-                      color: const Color(0xFFEF4444),
-                      onTap: () {
-                        Navigator.pop(context);
-                        Get.toNamed(Routes.BAKI_KHATA);
-                      },
-                    ),
-                    _DrawerItem(
-                      icon: Icons.table_chart_outlined,
-                      title: "cashFlow.drawerTitle".tr,
-                      color: const Color(0xFF10B981),
-                      onTap: () {
-                        Navigator.pop(context);
-                        Get.toNamed(Routes.SHOP_CASH_FLOW_REPORT);
-                      },
-                    ),
-                    _DrawerItem(
-                      icon: Icons.emoji_events_outlined,
-                      title: "Reward Races",
-                      color: const Color(0xFFF59E0B),
-                      onTap: () {
-                        Navigator.pop(context);
-                        Get.toNamed(Routes.CHALLENGES_LIST);
-                      },
-                    ),
-                    _DrawerItem(
-                      icon: Icons.forum_outlined,
-                      title: "shopDashboardDrawer.customerChat".tr,
-                      color: const Color(0xFF2DD4BF),
-                      onTap: () {
-                        Navigator.pop(context);
-                        Get.toNamed(Routes.SHOP_CHAT_CONVERSATIONS);
-                      },
-                    ),
-                    _DrawerItem(
-                      icon: Icons.qr_code_2_rounded,
-                      title: "shopDashboardDrawer.storeQrDownload".tr,
-                      color: const Color(0xFF2DD4BF),
-                      onTap: () {
-                        Navigator.pop(context);
-                        Get.toNamed(Routes.SELLER_STORE_QR);
-                      },
-                    ),
+                    for (final section in buildDashboardMenuSections()) ...[
+                      _DrawerSectionHeader(title: section.title),
+                      for (final item in section.items)
+                        _DrawerItem(
+                          imageAsset: item.iconAsset,
+                          title: item.title,
+                          color: item.color,
+                          onTap: () {
+                            Navigator.pop(context);
+                            item.onTap();
+                          },
+                        ),
+                    ],
+                    const _DrawerSectionHeader(title: "শেয়ার করুন"),
                     _DrawerItem(
                       icon: Icons.share_rounded,
-                      title: "shopDashboardDrawer.shareCustomerApp".tr,
+                      title: "কাস্টমার অ্যাপ শেয়ার করুন",
                       color: const Color(0xFF38BDF8),
                       onTap: () {
                         Navigator.pop(context);
-                        final profileData = Get.find<HomeController>().profileData.value;
+                        final profileData =
+                            Get.find<HomeController>().profileData.value;
                         final shop = profileData.shop;
-                        final shopName = shop?.name ?? shop?.shopName ?? profileData.name ?? 'আমাদের দোকান';
+                        final shopName = shop?.name ??
+                            shop?.shopName ??
+                            profileData.name ??
+                            'আমাদের দোকান';
                         final shopCode = shop?.code?.trim();
 
-                        final codePart = (shopCode != null && shopCode.isNotEmpty)
+                        final codePart = (shopCode != null &&
+                                shopCode.isNotEmpty)
                             ? '\n🔑 শপ কোড: $shopCode\n\n👉 MyZoo কাস্টমার অ্যাপে এই কোডটি দিয়ে আমাদের দোকানটি যুক্ত (Add) করে নিন এবং ঘরে বসেই সহজে কেনাকাটা করুন!\n'
                             : '';
 
-                        final message =
-                            '✨ প্রিয় গ্রাহক,\n'
+                        final message = '✨ প্রিয় গ্রাহক,\n'
                             'এখন ঘরে বসেই আমাদের দোকান থেকে কেনাকাটা করুন খুব সহজে!\n\n'
                             '🛍️ দোকান: $shopName\n'
                             '$codePart\n'
@@ -2071,13 +1885,22 @@ class _ShopDashboardDrawer extends StatelessWidget {
                     ),
                     _DrawerItem(
                       icon: Icons.storefront_rounded,
-                      title: "মার্চেন্ট অ্যাপ শেয়ার করুন",
+                      title: "মার্চেন্ট অ্যাপ শেয়ার করুন",
                       color: const Color(0xFF2DD4BF),
                       onTap: () {
                         Navigator.pop(context);
-                        final code = Get.find<HomeController>().profileData.value.shop?.code ??
-                            Get.find<HomeController>().profileData.value.referralCode?.toString();
-                        final referralPart = (code != null && code.trim().isNotEmpty)
+                        final code = Get.find<HomeController>()
+                                .profileData
+                                .value
+                                .shop
+                                ?.code ??
+                            Get.find<HomeController>()
+                                .profileData
+                                .value
+                                .referralCode
+                                ?.toString();
+                        final referralPart = (code != null &&
+                                code.trim().isNotEmpty)
                             ? '\n🎁 আমার রেফারেল কোড: ${code.trim()}\n\n💡 নোট: নতুন সেলার হিসেবে MyZoo মার্চেন্ট অ্যাপে রেজিস্ট্রেশনের সময় এই রেফারেল কোডটি ব্যবহার করুন।\n'
                             : '';
                         Share.share(
@@ -2087,33 +1910,6 @@ class _ShopDashboardDrawer extends StatelessWidget {
                           'https://play.google.com/store/apps/details?id=com.myzoo.marchant&pli=1',
                           subject: 'MyZoo মার্চেন্ট অ্যাপ ও রেফারেল কোড',
                         );
-                      },
-                    ),
-                    _DrawerItem(
-                      icon: Icons.workspace_premium_outlined,
-                      title: "shopDashboardDrawer.subscriptionPackages".tr,
-                      color: const Color(0xFFFBBF24),
-                      onTap: () {
-                        Navigator.pop(context);
-                        Get.toNamed(Routes.SELLER_PACKAGES);
-                      },
-                    ),
-                    _DrawerItem(
-                      icon: Icons.lightbulb_outline_rounded,
-                      title: "Tips",
-                      color: const Color(0xFF34D399),
-                      onTap: () {
-                        Navigator.pop(context);
-                        Get.to(() => const SellerTipsListView());
-                      },
-                    ),
-                    _DrawerItem(
-                      icon: Icons.workspace_premium_outlined,
-                      title: "shopDashboardDrawer.deliveryMan".tr,
-                      color: const Color(0xFFFBBF24),
-                      onTap: () {
-                        Navigator.pop(context);
-                        Get.toNamed(Routes.DELIVERY_MAN_LIST);
                       },
                     ),
                     const SizedBox(height: 12),
@@ -2139,15 +1935,42 @@ class _ShopDashboardDrawer extends StatelessWidget {
   }
 }
 
+class _DrawerSectionHeader extends StatelessWidget {
+  const _DrawerSectionHeader({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 4),
+      child: Text(
+        title,
+        style: const TextStyle(
+          color: Color(0xFF9CA3AF),
+          fontSize: 12.5,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.3,
+        ),
+      ),
+    );
+  }
+}
+
 class _DrawerItem extends StatelessWidget {
   const _DrawerItem({
-    required this.icon,
+    this.icon,
+    this.imageAsset,
     required this.title,
     required this.color,
     required this.onTap,
-  });
+  }) : assert(icon != null || imageAsset != null);
 
-  final IconData icon;
+  /// Material icon, used when there is no image for this item.
+  final IconData? icon;
+
+  /// Menu icon image (same files as the dashboard menu).
+  final String? imageAsset;
   final String title;
   final Color color;
   final VoidCallback onTap;
@@ -2156,18 +1979,23 @@ class _DrawerItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       onTap: onTap,
+      dense: true,
+      visualDensity: const VisualDensity(vertical: -1),
       leading: Container(
         height: 38,
         width: 38,
+        padding: imageAsset != null ? const EdgeInsets.all(7) : null,
         decoration: BoxDecoration(
           color: color.withOpacity(0.12),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(
-          icon,
-          color: color,
-          size: 21,
-        ),
+        child: imageAsset != null
+            ? DashboardMenuIcon(asset: imageAsset!)
+            : Icon(
+                icon,
+                color: color,
+                size: 21,
+              ),
       ),
       title: Text(
         title,
