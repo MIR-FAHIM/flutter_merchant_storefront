@@ -1,5 +1,8 @@
 import 'package:ecom_delivery_flutter/app/models/seller_store_model.dart';
 import 'package:ecom_delivery_flutter/app/models/subscription_package_model.dart';
+import 'package:ecom_delivery_flutter/app/modules/qr_kit/models/qr_kit_models.dart';
+import 'package:ecom_delivery_flutter/app/modules/qr_kit/repositories/qr_kit_repository.dart';
+import 'package:ecom_delivery_flutter/app/modules/qr_kit/views/widgets/qr_kit_offer_sheet.dart';
 import 'package:ecom_delivery_flutter/app/modules/seller_packages/repositories/seller_packages_repository.dart';
 import 'package:ecom_delivery_flutter/app/routes/app_pages.dart';
 import 'package:ecom_delivery_flutter/app/services/auth_service.dart';
@@ -208,6 +211,7 @@ class SellerPackagesController extends GetxController
   Future<void> subscribe(
     SubscriptionPackage package, {
     required bool policyAccepted,
+    QrKitChoice? qrKit,
   }) async {
     if (!policyAccepted) return;
 
@@ -233,6 +237,7 @@ class SellerPackagesController extends GetxController
         storeId: selectedStoreId,
         packageId: packageId,
         billingCycle: package.billingCycleText,
+        qrKit: qrKit,
       );
 
       if (!_handleApiError(response)) return;
@@ -259,6 +264,11 @@ class SellerPackagesController extends GetxController
           arguments: {
             'paymentURL': uri.toString(),
             'title': 'Subscription Payment',
+            if (qrKit?.include == true) ...{
+              'successTitle': 'প্যাকেজ ও QR-হ্যাঙ্গার কেনা হয়েছে',
+              'successMessage':
+                  'আপনার প্যাকেজ চালু হয়েছে। QR ও হ্যাঙ্গার প্রিন্ট করে আপনার দোকানে পাঠানো হবে।',
+            },
             if (body['merchant_app_return'] == true)
               'merchantPaymentId': body['payment_id'],
           },
@@ -282,6 +292,31 @@ class SellerPackagesController extends GetxController
     } finally {
       subscribingPackageId.value = null;
     }
+  }
+
+  /// Offers the one-time QR & hanger kit before paying for a package.
+  /// Returns null when the seller closes the offer (purchase cancelled).
+  /// Skips the offer if the store already bought a kit or the server
+  /// doesn't support it yet.
+  Future<QrKitChoice?> askQrKit(BuildContext context) async {
+    if (selectedStoreId.isEmpty) return const QrKitChoice.skip();
+
+    QrKitInfo? info;
+    try {
+      final response = await QrKitRepository().fetchInfo(storeId: selectedStoreId);
+      final status = response['status_code'] as int? ?? 500;
+      final body = _bodyMap(response['body']);
+      if (status >= 200 && status < 300) {
+        info = QrKitInfo.fromJson(_bodyMap(body['data']));
+      }
+    } catch (_) {
+      info = null;
+    }
+
+    if (info == null || info.hasPaidOrder || !context.mounted) {
+      return const QrKitChoice.skip();
+    }
+    return QrKitOfferSheet.show(context, info);
   }
 
   bool isCurrentPackage(SubscriptionPackage package) {

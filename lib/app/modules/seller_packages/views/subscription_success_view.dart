@@ -3,9 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class SubscriptionSuccessView extends StatelessWidget {
-  const SubscriptionSuccessView({super.key, this.onReturn});
+  const SubscriptionSuccessView({
+    super.key,
+    this.onReturn,
+    this.title,
+    this.message,
+  });
 
   final VoidCallback? onReturn;
+  final String? title;
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
@@ -32,20 +39,21 @@ class SubscriptionSuccessView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
-                const Text(
-                  'Package Purchased Successfully',
+                Text(
+                  title ?? 'Package Purchased Successfully',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 24,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Your subscription is now active and your store is ready to continue.',
+                Text(
+                  message ??
+                      'Your subscription is now active and your store is ready to continue.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Color(0xFF9CA3AF),
                     fontSize: 15,
                     height: 1.5,
@@ -66,7 +74,7 @@ class SubscriptionSuccessView extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      onReturn == null ? 'Back to Home' : 'Back to Packages',
+                      onReturn == null ? 'Back to Home' : 'Go Back',
                       style: const TextStyle(
                         fontWeight: FontWeight.w900,
                       ),

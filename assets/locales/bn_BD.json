@@ -282,7 +282,14 @@
     "saving": "সংরক্ষণ হচ্ছে...",
     "customerList": "গ্রাহক তালিকা",
     "recentTransactions": "সাম্প্রতিক লেনদেন",
-    "noRecentTransactions": "কোনো সাম্প্রতিক লেনদেন পাওয়া যায়নি"
+    "noRecentTransactions": "কোনো সাম্প্রতিক লেনদেন পাওয়া যায়নি",
+    "selectCustomerHint": "বাকি লিখতে একজন কাস্টমার বেছে নিন বা নতুন কাস্টমার যোগ করুন।",
+    "newCustomerHint": "কাস্টমারটি আপনার কাস্টমার তালিকায় সংরক্ষিত হবে।",
+    "nameAndPhoneRequired": "নাম ও ফোন নম্বর আবশ্যক",
+    "customerName": "কাস্টমারের নাম",
+    "customerPhone": "ফোন নম্বর",
+    "customerAddressOptional": "ঠিকানা (ঐচ্ছিক)",
+    "saveCustomerAndContinue": "সংরক্ষণ করে এগিয়ে যান"
   },
   "cashFlow": {
     "title": "ক্যাশ ফ্লো",

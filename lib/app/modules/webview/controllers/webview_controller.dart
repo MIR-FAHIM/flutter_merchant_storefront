@@ -20,6 +20,10 @@ class WebviewController extends GetxController {
   int? _merchantPaymentId;
   String? _merchantCallbackStatus;
 
+  /// Optional texts for the success screen (defaults are for packages).
+  String? successTitle;
+  String? successMessage;
+
   bool get usesMerchantReturn => _merchantPaymentId != null;
 
   @override
@@ -29,6 +33,8 @@ class WebviewController extends GetxController {
     title.value = arguments['title']?.toString() ?? 'Payment';
     _merchantPaymentId =
         int.tryParse(arguments['merchantPaymentId']?.toString() ?? '');
+    successTitle = arguments['successTitle']?.toString();
+    successMessage = arguments['successMessage']?.toString();
     super.onInit();
   }
 
@@ -44,7 +50,10 @@ class WebviewController extends GetxController {
 
     if (hasSuccessMarker) {
       hasDetectedSuccess.value = true;
-      Get.off(() => const SubscriptionSuccessView());
+      Get.off(() => SubscriptionSuccessView(
+            title: successTitle,
+            message: successMessage,
+          ));
     }
   }
 
