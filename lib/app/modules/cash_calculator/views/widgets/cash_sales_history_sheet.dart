@@ -15,7 +15,7 @@ class CashSalesHistorySheet extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: CashCalcColors.card,
-      barrierColor: Colors.black.withValues(alpha: 0.65),
+      barrierColor: Colors.black.withValues(alpha: 0.35),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -50,7 +50,7 @@ class CashSalesHistorySheet extends StatelessWidget {
                     height: 4,
                     width: 44,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF4B5563),
+                      color: CashCalcColors.handle,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -61,7 +61,7 @@ class CashSalesHistorySheet extends StatelessWidget {
                     const Expanded(
                       child: Text(
                         'আজকের বিক্রি',
-                        style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900),
+                        style: TextStyle(color: CashCalcColors.text, fontSize: 18, fontWeight: FontWeight.w900),
                       ),
                     ),
                     Text(
@@ -161,7 +161,7 @@ class _SaleRow extends StatelessWidget {
                         name.isNotEmpty ? name : 'ক্যাশ বিক্রি',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+                        style: const TextStyle(color: CashCalcColors.text, fontSize: 14, fontWeight: FontWeight.w700),
                       ),
                     ),
                     if (sale.customerId != null) ...[

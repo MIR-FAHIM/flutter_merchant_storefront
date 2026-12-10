@@ -18,7 +18,7 @@ class CollectCashSheet extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: CashCalcColors.card,
-      barrierColor: Colors.black.withValues(alpha: 0.65),
+      barrierColor: Colors.black.withValues(alpha: 0.35),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -40,7 +40,7 @@ class CollectCashSheet extends StatelessWidget {
       snackPosition: SnackPosition.TOP,
       backgroundColor: const Color(0xFF064E3B),
       colorText: Colors.white,
-      icon: const Icon(Icons.check_circle, color: CashCalcColors.green),
+      icon: const Icon(Icons.check_circle, color: CashCalcColors.displayMuted),
       duration: const Duration(seconds: 3),
       margin: const EdgeInsets.all(12),
     );
@@ -67,7 +67,7 @@ class CollectCashSheet extends StatelessWidget {
                     height: 4,
                     width: 44,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF4B5563),
+                      color: CashCalcColors.handle,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -77,7 +77,7 @@ class CollectCashSheet extends StatelessWidget {
                 const SizedBox(height: 16),
                 const Text(
                   'কাস্টমার কত টাকা দিলেন?',
-                  style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800),
+                  style: TextStyle(color: CashCalcColors.text, fontSize: 14, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 8),
                 _ReceivedField(controller: controller),
@@ -101,7 +101,7 @@ class CollectCashSheet extends StatelessWidget {
 InputDecoration _inputDecoration({required String hint, IconData? icon, Widget? suffix}) {
   return InputDecoration(
     hintText: hint,
-    hintStyle: const TextStyle(color: Color(0xFF6B7280), fontSize: 13),
+    hintStyle: const TextStyle(color: CashCalcColors.hint, fontSize: 13),
     prefixIcon: icon != null ? Icon(icon, color: CashCalcColors.muted, size: 20) : null,
     suffixIcon: suffix,
     filled: true,
@@ -137,7 +137,7 @@ class _TotalHeader extends StatelessWidget {
             children: [
               const Text(
                 'টাকা নিন',
-                style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900),
+                style: TextStyle(color: CashCalcColors.text, fontSize: 19, fontWeight: FontWeight.w900),
               ),
               const SizedBox(height: 2),
               Text(
@@ -179,7 +179,7 @@ class _ReceivedField extends StatelessWidget {
         controller: controller.receivedController,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d{0,7}(\.\d{0,2})?'))],
-        style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900),
+        style: const TextStyle(color: CashCalcColors.text, fontSize: 22, fontWeight: FontWeight.w900),
         decoration: _inputDecoration(
           hint: 'ঠিক টাকা দিলে খালি রাখুন',
           icon: Icons.payments_outlined,
@@ -224,7 +224,7 @@ class _NoteButtons extends StatelessWidget {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.onTap, this.color = Colors.white});
+  const _Chip({required this.label, required this.onTap, this.color = CashCalcColors.text});
 
   final String label;
   final VoidCallback onTap;
@@ -310,7 +310,7 @@ class _ChangeCard extends StatelessWidget {
                   ),
                   child: Text(
                     '৳${n.key} × ${n.value}',
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800),
+                    style: const TextStyle(color: CashCalcColors.text, fontSize: 13, fontWeight: FontWeight.w800),
                   ),
                 ),
             ],
@@ -351,7 +351,7 @@ class _ResultBox extends StatelessWidget {
             style: TextStyle(color: color, fontSize: 24, fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 2),
-          Text(subtitle, style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+          Text(subtitle, style: const TextStyle(color: CashCalcColors.muted, fontSize: 12.5)),
           if (child != null) child!,
         ],
       ),
@@ -376,7 +376,7 @@ class _SaveButton extends StatelessWidget {
         child: ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
             backgroundColor: CashCalcColors.green,
-            foregroundColor: Colors.black,
+            foregroundColor: CashCalcColors.onAccent,
             disabledBackgroundColor: CashCalcColors.cardAlt,
             disabledForegroundColor: CashCalcColors.muted,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -386,7 +386,7 @@ class _SaveButton extends StatelessWidget {
               ? const SizedBox(
                   width: 18,
                   height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                  child: CircularProgressIndicator(strokeWidth: 2, color: CashCalcColors.onAccent),
                 )
               : const Icon(Icons.inventory_2_rounded),
           label: const Text(
@@ -418,7 +418,7 @@ class _CustomerField extends StatelessWidget {
         textCapitalization: TextCapitalization.words,
         // Keep the field and the save button above the keypad.
         scrollPadding: const EdgeInsets.only(bottom: 120),
-        style: const TextStyle(color: Colors.white, fontSize: 14),
+        style: const TextStyle(color: CashCalcColors.text, fontSize: 14),
         decoration: _inputDecoration(
           hint: 'নাম/মোবাইল দিয়ে খুঁজুন বা নোট লিখুন',
           icon: picked != null ? Icons.verified_user_outlined : Icons.person_search_outlined,
@@ -446,7 +446,7 @@ class _CustomerField extends StatelessWidget {
         children: [
           const Text(
             'কাস্টমার (ঐচ্ছিক)',
-            style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800),
+            style: TextStyle(color: CashCalcColors.text, fontSize: 14, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
           if (picked == null && suggestions.isNotEmpty) ...[
@@ -524,7 +524,7 @@ class _SuggestionTile extends StatelessWidget {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+                style: const TextStyle(color: CashCalcColors.text, fontSize: 14, fontWeight: FontWeight.w700),
               ),
             ),
             const SizedBox(width: 8),
@@ -570,7 +570,7 @@ class _SelectedCustomerChip extends StatelessWidget {
               customer.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+              style: const TextStyle(color: CashCalcColors.text, fontSize: 13, fontWeight: FontWeight.w700),
             ),
           ),
           IconButton(

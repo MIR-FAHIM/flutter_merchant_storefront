@@ -32,6 +32,10 @@ class CashCalculatorController extends GetxController {
   final RxString qtyInput = ''.obs;
   final RxBool isQtyMode = false.obs;
 
+  /// After pressing −, the next number is subtracted (like a normal
+  /// calculator: 500 − 200 = 300).
+  final RxBool minusNext = false.obs;
+
   static const int _maxPriceDigits = 7;
   static const int _maxQtyDigits = 4;
 
@@ -101,7 +105,11 @@ class CashCalculatorController extends GetxController {
 
   /// Total of the tape, including what is being typed (as if + was pressed).
   double get total {
-    final pending = hasPending ? _pendingPrice! * _pendingQty : 0.0;
+    final pending = !hasPending
+        ? 0.0
+        : minusNext.value
+            ? -_pendingPrice!
+            : _pendingPrice! * _pendingQty;
     return math.max(0, _round(_committedTotal + pending));
   }
 
@@ -110,7 +118,7 @@ class CashCalculatorController extends GetxController {
     final committed = lines
         .where((l) => !l.isDiscount)
         .fold<int>(0, (sum, l) => sum + l.qty);
-    return committed + (hasPending ? _pendingQty : 0);
+    return committed + (hasPending && !minusNext.value ? _pendingQty : 0);
   }
 
   double get discountTotal => _round(lines
@@ -120,6 +128,7 @@ class CashCalculatorController extends GetxController {
   /// What the big display shows while typing, e.g. "120 × 3".
   String get inputDisplay {
     final price = priceInput.value.isEmpty ? '0' : priceInput.value;
+    if (minusNext.value) return '− $price';
     if (!isQtyMode.value) return price;
     return '$price × ${qtyInput.value.isEmpty ? '' : qtyInput.value}';
   }
@@ -203,9 +212,14 @@ class CashCalculatorController extends GetxController {
           priceInput.value.substring(0, priceInput.value.length - 1);
       return;
     }
+    if (minusNext.value) {
+      minusNext.value = false;
+      return;
+    }
     if (lines.isNotEmpty) {
       final last = lines.removeLast();
       priceInput.value = _plain(last.price);
+      minusNext.value = last.isDiscount;
       if (!last.isDiscount && last.qty > 1) {
         isQtyMode.value = true;
         qtyInput.value = last.qty.toString();
@@ -217,6 +231,7 @@ class CashCalculatorController extends GetxController {
     priceInput.value = '';
     qtyInput.value = '';
     isQtyMode.value = false;
+    minusNext.value = false;
   }
 
   void clearAll() {
@@ -232,6 +247,10 @@ class CashCalculatorController extends GetxController {
       _hint('আগে দাম লিখুন, তারপর × চাপুন');
       return;
     }
+    if (minusNext.value) {
+      _hint('বাদ দেওয়ার সংখ্যায় × হয় না');
+      return;
+    }
     isQtyMode.value = true;
     qtyInput.value = '';
   }
@@ -241,7 +260,12 @@ class CashCalculatorController extends GetxController {
   void pressPlus() {
     HapticFeedback.lightImpact();
     if (hasPending) {
-      _commit(isDiscount: false);
+      _commitPending();
+      return;
+    }
+    if (minusNext.value) {
+      // Changed mind after pressing −.
+      minusNext.value = false;
       return;
     }
     for (final line in lines.reversed) {
@@ -252,18 +276,32 @@ class CashCalculatorController extends GetxController {
     }
   }
 
-  /// Add the typed amount as a discount.
+  /// Like a normal calculator: adds what is typed, then the next number
+  /// is subtracted. 500 − 200 = 300.
   void pressMinus() {
     HapticFeedback.lightImpact();
-    if (!hasPending) {
-      _hint('ছাড়ের পরিমাণ লিখে − চাপুন');
+    if (hasPending && !_commitPending()) return;
+    if (_committedTotal <= 0) {
+      _hint('আগে দাম লিখুন, তারপর − চাপুন');
       return;
     }
-    if (_pendingPrice! > _committedTotal) {
-      _hint('ছাড় মোট টাকার চেয়ে বেশি হতে পারে না');
-      return;
+    minusNext.value = true;
+  }
+
+  /// Commits the typed number with the current sign. Returns false if the
+  /// amount to subtract is more than the total so far.
+  bool _commitPending() {
+    if (!hasPending) return true;
+    if (minusNext.value) {
+      if (_pendingPrice! > _committedTotal) {
+        _hint('মোট ৳${formatTaka(_committedTotal)} এর বেশি বাদ দেওয়া যাবে না');
+        return false;
+      }
+      _commit(isDiscount: true);
+    } else {
+      _commit(isDiscount: false);
     }
-    _commit(isDiscount: true);
+    return true;
   }
 
   void _commit({required bool isDiscount}) {
@@ -378,7 +416,8 @@ class CashCalculatorController extends GetxController {
   /// Commits anything typed and resets the collect form. Returns false when
   /// there is nothing to collect.
   bool prepareCollect() {
-    if (hasPending) _commit(isDiscount: false);
+    if (!_commitPending()) return false;
+    minusNext.value = false;
     if (total <= 0) {
       _hint('আগে পণ্যের দাম যোগ করুন');
       return false;

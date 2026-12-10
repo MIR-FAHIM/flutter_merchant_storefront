@@ -4,17 +4,35 @@ import 'package:ecom_delivery_flutter/app/modules/cash_calculator/views/widgets/
 import 'package:ecom_delivery_flutter/app/modules/cash_calculator/views/widgets/cash_sales_history_sheet.dart';
 import 'package:ecom_delivery_flutter/app/modules/cash_calculator/views/widgets/collect_cash_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
+/// "Soft light" palette: easy to read in a bright shop.
 class CashCalcColors {
-  static const Color bg = Color(0xFF111213);
-  static const Color card = Color(0xFF1B1C1E);
-  static const Color cardAlt = Color(0xFF242528);
-  static const Color border = Color(0xFF2E3033);
-  static const Color green = Color(0xFF34D399);
-  static const Color red = Color(0xFFEF4444);
-  static const Color amber = Color(0xFFFBBF24);
-  static const Color muted = Color(0xFF9CA3AF);
+  static const Color bg = Color(0xFFF3F6F9);
+  static const Color card = Color(0xFFFFFFFF);
+  static const Color cardAlt = Color(0xFFF1F4F8);
+  static const Color border = Color(0xFFE3E8EE);
+  static const Color handle = Color(0xFFCBD2D9);
+  static const Color text = Color(0xFF1F2937);
+  static const Color muted = Color(0xFF6B7280);
+  static const Color hint = Color(0xFF9CA3AF);
+
+  /// Teal accent: adding, collecting money, main buttons.
+  static const Color green = Color(0xFF14A38B);
+  static const Color onAccent = Color(0xFFFFFFFF);
+  static const Color tealSoft = Color(0xFFD9F2EC);
+
+  /// Amber: subtracting and warnings (dark enough for text on white).
+  static const Color amber = Color(0xFFB45309);
+  static const Color amberSoft = Color(0xFFFDEBD3);
+  static const Color amberText = Color(0xFF9A5B0B);
+  static const Color red = Color(0xFFDC2626);
+
+  /// The deep teal total display.
+  static const Color display = Color(0xFF0F4C45);
+  static const Color displayMuted = Color(0xFFA7E3D6);
+  static const Color displayMinus = Color(0xFFFCD38D);
 }
 
 String taka(double v) => '৳${CashCalculatorController.formatTaka(v)}';
@@ -28,11 +46,13 @@ class CashCalculatorView extends GetView<CashCalculatorController> {
       backgroundColor: CashCalcColors.bg,
       appBar: AppBar(
         backgroundColor: CashCalcColors.bg,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
+        iconTheme: const IconThemeData(color: CashCalcColors.text),
         title: const Text(
           'ক্যাশ ক্যালকুলেটর',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18),
+          style: TextStyle(color: CashCalcColors.text, fontWeight: FontWeight.w900, fontSize: 18),
         ),
         actions: [
           Obx(() {
@@ -44,7 +64,7 @@ class CashCalculatorView extends GetView<CashCalculatorController> {
                 isLabelVisible: pending > 0,
                 label: Text('$pending'),
                 backgroundColor: CashCalcColors.amber,
-                textColor: Colors.black,
+                textColor: CashCalcColors.onAccent,
                 child: const Icon(Icons.receipt_long_rounded),
               ),
             );
@@ -77,7 +97,7 @@ class CashCalculatorView extends GetView<CashCalculatorController> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: CashCalcColors.card,
-        title: const Text('সব মুছে ফেলবেন?', style: TextStyle(color: Colors.white)),
+        title: const Text('সব মুছে ফেলবেন?', style: TextStyle(color: CashCalcColors.text)),
         content: const Text(
           'ক্যালকুলেটরের সব হিসাব মুছে যাবে।',
           style: TextStyle(color: CashCalcColors.muted),
@@ -127,7 +147,7 @@ class _TodayStrip extends StatelessWidget {
             Expanded(
               child: Text(
                 'আজ $countটি বিক্রি • ক্যাশবক্সে ${taka(cash)}',
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
+                style: const TextStyle(color: CashCalcColors.text, fontWeight: FontWeight.w700, fontSize: 13),
               ),
             ),
             if (pending > 0)
@@ -204,7 +224,7 @@ class _TapeState extends State<_Tape> {
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 32),
             child: Text(
-              'দাম লিখে + চাপুন।\nএকই পণ্য কয়েকটি হলে: দাম × সংখ্যা +\nছাড় দিতে: পরিমাণ লিখে −',
+              'দাম লিখে + চাপুন।\nএকই পণ্য কয়েকটি হলে: দাম × সংখ্যা +\nবাদ দিতে: − চেপে পরিমাণ লিখুন (৫০০ − ২০০)',
               textAlign: TextAlign.center,
               style: TextStyle(color: CashCalcColors.muted, fontSize: 13, height: 1.6),
             ),
@@ -235,7 +255,7 @@ class _TapeRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = line.isDiscount ? CashCalcColors.amber : Colors.white;
+    final color = line.isDiscount ? CashCalcColors.amber : CashCalcColors.text;
     return Container(
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
         decoration: const BoxDecoration(
@@ -253,9 +273,9 @@ class _TapeRow extends StatelessWidget {
             Expanded(
               child: Text(
                 line.isDiscount
-                    ? 'ছাড়'
+                    ? 'বাদ'
                     : (line.qty > 1 ? '${taka(line.price)} × ${line.qty}' : taka(line.price)),
-                style: TextStyle(color: color.withValues(alpha: 0.85), fontSize: 14),
+                style: TextStyle(color: line.isDiscount ? color : CashCalcColors.muted, fontSize: 14),
               ),
             ),
             if (line.isDiscount) ...[
@@ -303,7 +323,7 @@ class _MiniButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: CashCalcColors.border),
         ),
-        child: Icon(icon, size: 15, color: Colors.white70),
+        child: Icon(icon, size: 15, color: CashCalcColors.muted),
       ),
     );
   }
@@ -325,9 +345,8 @@ class _Display extends StatelessWidget {
         margin: const EdgeInsets.fromLTRB(12, 6, 12, 8),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         decoration: BoxDecoration(
-          color: CashCalcColors.card,
+          color: CashCalcColors.display,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: CashCalcColors.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -336,7 +355,7 @@ class _Display extends StatelessWidget {
               children: [
                 Text(
                   isQty ? 'সংখ্যা লিখুন' : 'দাম',
-                  style: const TextStyle(color: CashCalcColors.muted, fontSize: 12),
+                  style: const TextStyle(color: CashCalcColors.displayMuted, fontSize: 12),
                 ),
                 const Spacer(),
                 Flexible(
@@ -346,7 +365,9 @@ class _Display extends StatelessWidget {
                     child: Text(
                       typing,
                       style: TextStyle(
-                        color: isQty ? CashCalcColors.amber : Colors.white70,
+                        color: isQty || controller.minusNext.value
+                            ? CashCalcColors.displayMinus
+                            : CashCalcColors.displayMuted,
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
                       ),
@@ -355,7 +376,7 @@ class _Display extends StatelessWidget {
                 ),
               ],
             ),
-            const Divider(color: CashCalcColors.border, height: 16),
+            Divider(color: Colors.white.withValues(alpha: 0.18), height: 16),
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -368,8 +389,8 @@ class _Display extends StatelessWidget {
                     ),
                     if (discount > 0)
                       Text(
-                        'ছাড়: ${taka(discount)}',
-                        style: const TextStyle(color: CashCalcColors.amber, fontSize: 12),
+                        'বাদ: ${taka(discount)}',
+                        style: const TextStyle(color: CashCalcColors.displayMinus, fontSize: 12),
                       ),
                   ],
                 ),
@@ -381,7 +402,7 @@ class _Display extends StatelessWidget {
                     child: Text(
                       taka(controller.total),
                       style: const TextStyle(
-                        color: CashCalcColors.green,
+                        color: Colors.white,
                         fontSize: 36,
                         fontWeight: FontWeight.w900,
                         letterSpacing: -0.5,
@@ -415,7 +436,7 @@ class _CollectButton extends StatelessWidget {
           child: ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
               backgroundColor: CashCalcColors.green,
-              foregroundColor: Colors.black,
+              foregroundColor: CashCalcColors.onAccent,
               disabledBackgroundColor: CashCalcColors.cardAlt,
               disabledForegroundColor: CashCalcColors.muted,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

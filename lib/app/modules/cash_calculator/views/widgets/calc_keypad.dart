@@ -35,7 +35,8 @@ class CalcKeypad extends StatelessWidget {
             _Key(
               icon: Icons.backspace_outlined,
               height: keyHeight,
-              color: CashCalcColors.red,
+              color: CashCalcColors.amberText,
+              background: CashCalcColors.amberSoft,
               onTap: controller.backspace,
               onLongPress: controller.clearInput,
             ),
@@ -47,7 +48,8 @@ class CalcKeypad extends StatelessWidget {
             _Key(
               label: '×',
               height: keyHeight,
-              color: CashCalcColors.amber,
+              color: CashCalcColors.display,
+              background: CashCalcColors.tealSoft,
               onTap: controller.pressMultiply,
             ),
           ]),
@@ -58,7 +60,8 @@ class CalcKeypad extends StatelessWidget {
             _Key(
               label: '−',
               height: keyHeight,
-              color: CashCalcColors.amber,
+              color: CashCalcColors.display,
+              background: CashCalcColors.tealSoft,
               onTap: controller.pressMinus,
             ),
           ]),
@@ -69,7 +72,7 @@ class CalcKeypad extends StatelessWidget {
             _Key(
               label: '+',
               height: keyHeight,
-              color: Colors.black,
+              color: CashCalcColors.onAccent,
               background: CashCalcColors.green,
               onTap: controller.pressPlus,
             ),
@@ -101,7 +104,7 @@ class _Key extends StatelessWidget {
     required this.height,
     required this.onTap,
     this.onLongPress,
-    this.color = Colors.white,
+    this.color = CashCalcColors.text,
     this.background = CashCalcColors.card,
   });
 
@@ -127,7 +130,10 @@ class _Key extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: CashCalcColors.border),
+            // Only plain number keys get a hairline; coloured keys stand on their fill.
+            border: background == CashCalcColors.card
+                ? Border.all(color: CashCalcColors.border)
+                : null,
           ),
           child: icon != null
               ? Icon(icon, color: color, size: 24)
