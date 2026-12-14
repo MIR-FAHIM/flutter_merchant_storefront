@@ -1,5 +1,6 @@
 import 'package:ecom_delivery_flutter/app/api_providers/api_manager.dart';
 import 'package:ecom_delivery_flutter/app/api_providers/api_url.dart';
+import 'package:ecom_delivery_flutter/app/modules/qr_kit/models/qr_kit_models.dart';
 
 class SellerPackagesRepository {
   final APIManager _manager = APIManager();
@@ -48,6 +49,7 @@ class SellerPackagesRepository {
     required String storeId,
     required int packageId,
     required String billingCycle,
+    QrKitChoice? qrKit,
   }) async {
     final String url = '${ApiClient.stores}$storeId/subscription/subscribe';
 
@@ -57,6 +59,13 @@ class SellerPackagesRepository {
         'subscription_package_id': packageId,
         'billing_cycle': billingCycle,
         'return_to': 'merchant_app',
+        if (qrKit != null && qrKit.include) ...{
+          'include_qr_kit': true,
+          if ((qrKit.contactName ?? '').trim().isNotEmpty)
+            'qr_kit_contact_name': qrKit.contactName!.trim(),
+          'qr_kit_contact_phone': qrKit.contactPhone?.trim(),
+          'qr_kit_delivery_address': qrKit.deliveryAddress?.trim(),
+        },
       },
       {},
     );

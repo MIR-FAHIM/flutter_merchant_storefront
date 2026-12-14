@@ -9,6 +9,10 @@ class FormTextField extends StatelessWidget {
     this.keyboardType,
     this.maxLines = 1,
     this.hintText,
+    this.helperText,
+    this.prefixText,
+    this.suffixText,
+    this.onChanged,
   });
 
   final String label;
@@ -16,6 +20,10 @@ class FormTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final int maxLines;
   final String? hintText;
+  final String? helperText;
+  final String? prefixText;
+  final String? suffixText;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -25,10 +33,18 @@ class FormTextField extends StatelessWidget {
         controller: controller,
         keyboardType: keyboardType,
         maxLines: maxLines,
+        onChanged: onChanged,
         style: const TextStyle(color: Colors.white),
         decoration: InputDecoration(
           labelText: label,
           hintText: hintText,
+          helperText: helperText,
+          helperMaxLines: 2,
+          helperStyle: const TextStyle(color: Colors.white54, fontSize: 12),
+          prefixText: prefixText,
+          prefixStyle: const TextStyle(color: Colors.white70),
+          suffixText: suffixText,
+          suffixStyle: const TextStyle(color: Colors.white54),
           hintStyle: const TextStyle(color: Colors.white38),
           labelStyle: const TextStyle(color: Colors.grey),
           filled: true,

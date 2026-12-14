@@ -282,7 +282,14 @@
     "saving": "Saving...",
     "customerList": "Customer List",
     "recentTransactions": "Recent Transactions",
-    "noRecentTransactions": "No recent transactions found"
+    "noRecentTransactions": "No recent transactions found",
+    "selectCustomerHint": "Pick a customer or add a new one to record Baki.",
+    "newCustomerHint": "The customer will be saved to your customer list.",
+    "nameAndPhoneRequired": "Name and phone number are required",
+    "customerName": "Customer name",
+    "customerPhone": "Phone number",
+    "customerAddressOptional": "Address (optional)",
+    "saveCustomerAndContinue": "Save & Continue"
   },
   "cashFlow": {
     "title": "Cash Flow",

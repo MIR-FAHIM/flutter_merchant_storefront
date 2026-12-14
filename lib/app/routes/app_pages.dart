@@ -3,6 +3,10 @@ import 'package:ecom_delivery_flutter/app/modules/auth/login/views/login_view.da
 import 'package:ecom_delivery_flutter/app/modules/auth/seller_register/bindings/seller_register_binding.dart';
 import 'package:ecom_delivery_flutter/app/modules/auth/seller_register/views/seller_register_view.dart';
 import 'package:ecom_delivery_flutter/app/modules/auth/seller_register/views/seller_registration_success_view.dart';
+import 'package:ecom_delivery_flutter/app/modules/cash_calculator/bindings/cash_calculator_binding.dart';
+import 'package:ecom_delivery_flutter/app/modules/qr_kit/bindings/qr_kit_binding.dart';
+import 'package:ecom_delivery_flutter/app/modules/qr_kit/views/qr_kit_view.dart';
+import 'package:ecom_delivery_flutter/app/modules/cash_calculator/views/cash_calculator_view.dart';
 import 'package:ecom_delivery_flutter/app/modules/baki/bindings/baki_binding.dart';
 import 'package:ecom_delivery_flutter/app/modules/baki/views/baki_khata_screen.dart';
 import 'package:ecom_delivery_flutter/app/modules/baki/views/customer_ledger_screen.dart';
@@ -202,6 +206,16 @@ class AppPages {
       name: _Paths.SHOP_CASH_FLOW_REPORT,
       page: () => const ShopCashFlowReportScreen(),
       binding: ShopCashFlowBinding(),
+    ),
+    GetPage(
+      name: _Paths.CASH_CALCULATOR,
+      page: () => const CashCalculatorView(),
+      binding: CashCalculatorBinding(),
+    ),
+    GetPage(
+      name: _Paths.QR_KIT,
+      page: () => const QrKitView(),
+      binding: QrKitBinding(),
     ),
     GetPage(
       name: _Paths.CASH_FLOW_GUIDE,

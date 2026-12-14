@@ -107,6 +107,14 @@ class ApiClient {
       '$baseUrl/api/seller/stores/$storeId/baki/customer/$customerId?page=$page';
   static String bakiCollect(String storeId) =>
       '$baseUrl/api/seller/stores/$storeId/baki/collect';
+  static String shopBranding(String storeId) =>
+      '$baseUrl/api/seller/stores/$storeId/branding';
+  static String qrKit(String storeId) =>
+      '$baseUrl/api/seller/stores/$storeId/qr-kit';
+  static String qrKitOrders(String storeId) =>
+      '$baseUrl/api/seller/stores/$storeId/qr-kit/orders';
+  static String bakiMarkOrder(String storeId, dynamic orderId) =>
+      '$baseUrl/api/seller/stores/$storeId/baki/orders/$orderId/mark';
   static String bakiQuickAdd(String storeId) =>
       '$baseUrl/api/seller/stores/$storeId/baki/quick-add';
 

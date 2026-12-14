@@ -147,9 +147,13 @@ Future<void> _confirmPackageAgreement(
     barrierDismissible: false,
     builder: (_) => const PackagePolicyAgreementDialog(),
   );
-  if (accepted == true) {
-    await controller.subscribe(package, policyAccepted: true);
-  }
+  if (accepted != true || !context.mounted) return;
+
+  // Offer the one-time QR & hanger kit; closing the offer cancels.
+  final qrKit = await controller.askQrKit(context);
+  if (qrKit == null) return;
+
+  await controller.subscribe(package, policyAccepted: true, qrKit: qrKit);
 }
 
 class _StoreDropdown extends StatelessWidget {
