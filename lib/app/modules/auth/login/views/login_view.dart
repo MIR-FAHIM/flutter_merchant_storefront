@@ -1,5 +1,6 @@
 import 'package:ecom_delivery_flutter/app/api_providers/company_data.dart';
 import 'package:ecom_delivery_flutter/app/routes/app_pages.dart';
+import 'package:ecom_delivery_flutter/common/custom_widget/app_version_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -200,9 +201,7 @@ class LoginView extends GetView<LoginController> {
                         ),
                       ),
                       const SizedBox(height: 30),
-                      Text(
-                        'Version ${CompanyData.appVersion}',
-                        textAlign: TextAlign.center,
+                      AppVersionText(
                         style: const TextStyle(
                           color: Color(0xFF879291),
                           fontSize: 12,

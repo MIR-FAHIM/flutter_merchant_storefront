@@ -1,10 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:ecom_delivery_flutter/app/api_providers/company_data.dart';
 import 'package:ecom_delivery_flutter/app/models/profile_model.dart';
 import 'package:ecom_delivery_flutter/app/modules/home/controllers/home_controller.dart';
 import 'package:ecom_delivery_flutter/app/routes/app_pages.dart';
 import 'package:ecom_delivery_flutter/app/services/auth_service.dart';
 import 'package:ecom_delivery_flutter/common/Color.dart';
+import 'package:ecom_delivery_flutter/common/custom_widget/app_version_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -261,8 +261,8 @@ class ProfileView extends GetView<HomeController> {
                     children: [
                       Icon(Icons.verified_user_outlined, size: 14, color: Colors.white.withOpacity(0.3)),
                       const SizedBox(width: 6),
-                      Text(
-                        'সংস্করণ ${CompanyData.appVersion}',
+                      AppVersionText(
+                        prefix: 'সংস্করণ',
                         style: TextStyle(
                           color: Colors.white.withOpacity(0.4),
                           fontSize: 12,

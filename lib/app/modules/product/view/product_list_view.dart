@@ -4,6 +4,7 @@ import 'package:ecom_delivery_flutter/app/modules/pos/controllers/pos_cart_contr
 import 'package:ecom_delivery_flutter/app/modules/pos/views/widgets/pos_cart_bottom_sheet.dart';
 import 'package:ecom_delivery_flutter/app/modules/pos/views/widgets/pos_floating_cart_bar.dart';
 import 'package:ecom_delivery_flutter/app/modules/product/controller/product_controller.dart';
+import 'package:ecom_delivery_flutter/app/modules/ready_catalog/views/widgets/catalog_widgets.dart';
 import 'package:ecom_delivery_flutter/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -99,7 +100,7 @@ class ProductListView extends GetView<ProductController> {
           const SizedBox(width: 4),
 
           FloatingActionButton.extended(
-            onPressed: () => Get.toNamed(Routes.PRODUCT_ADD),
+            onPressed: showAddProductOptions,
             backgroundColor: const Color(0xFF34D399),
             foregroundColor: Colors.black,
             icon: const Icon(Icons.add_rounded),
@@ -238,6 +239,8 @@ void _showProductActions({
 }) {
   showModalBottomSheet(
     context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
     backgroundColor: ProductListView._cardColor,
     barrierColor: Colors.black.withOpacity(0.55),
     shape: const RoundedRectangleBorder(
@@ -245,7 +248,7 @@ void _showProductActions({
     ),
     builder: (sheetContext) {
       return SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -367,6 +370,8 @@ void _showStockUpdateSheet({
 
   showModalBottomSheet(
     context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
     backgroundColor: ProductListView._cardColor,
     barrierColor: Colors.black.withOpacity(0.55),
     shape: const RoundedRectangleBorder(
@@ -376,7 +381,7 @@ void _showStockUpdateSheet({
       return StatefulBuilder(
         builder: (context, setModalState) {
           return SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
               child: Column(
                 mainAxisSize: MainAxisSize.min,

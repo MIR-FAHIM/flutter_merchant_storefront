@@ -1,4 +1,5 @@
 import 'package:ecom_delivery_flutter/app/modules/seller_tips/views/seller_tips_list_view.dart';
+import 'package:ecom_delivery_flutter/app/modules/ready_catalog/views/widgets/catalog_widgets.dart';
 import 'package:ecom_delivery_flutter/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -84,7 +85,7 @@ List<DashboardMenuSection> buildDashboardMenuSections() {
           title: 'নতুন পণ্য যোগ',
           iconName: 'product-add',
           color: const Color(0xFF818CF8),
-          onTap: () => Get.toNamed(Routes.PRODUCT_ADD),
+          onTap: showAddProductOptions,
         ),
         DashboardMenuItem(
           title: 'ক্যাটাগরি',

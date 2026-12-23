@@ -1,3 +1,4 @@
+import 'package:ecom_delivery_flutter/app/modules/claude_connect/views/claude_connect_view.dart';
 import 'package:ecom_delivery_flutter/app/modules/auth/login/bindings/login_binding.dart';
 import 'package:ecom_delivery_flutter/app/modules/auth/login/views/login_view.dart';
 import 'package:ecom_delivery_flutter/app/modules/auth/seller_register/bindings/seller_register_binding.dart';
@@ -34,6 +35,8 @@ import 'package:ecom_delivery_flutter/app/modules/product/view/add_product/produ
 import 'package:ecom_delivery_flutter/app/modules/product/view/product_details_view.dart';
 import 'package:ecom_delivery_flutter/app/modules/product/view/product_edit_view.dart';
 import 'package:ecom_delivery_flutter/app/modules/product/view/product_list_view.dart';
+import 'package:ecom_delivery_flutter/app/modules/ready_catalog/bindings/ready_catalog_binding.dart';
+import 'package:ecom_delivery_flutter/app/modules/ready_catalog/views/ready_catalog_view.dart';
 import 'package:ecom_delivery_flutter/app/modules/root/bindings/root_binding.dart';
 import 'package:ecom_delivery_flutter/app/modules/root/views/root_view.dart';
 import 'package:ecom_delivery_flutter/app/modules/seller_customers/bindings/seller_customer_binding.dart';
@@ -126,6 +129,15 @@ class AppPages {
       name: _Paths.PRODUCT_ADD,
       page: () => const ProductAddView(),
       binding: ProductBinding(),
+    ),
+    GetPage(
+      name: _Paths.CLAUDE_CONNECT,
+      page: () => const ClaudeConnectView(),
+    ),
+    GetPage(
+      name: _Paths.READY_CATALOG,
+      page: () => const ReadyCatalogView(),
+      binding: ReadyCatalogBinding(),
     ),
     GetPage(
       name: _Paths.MARKETPLACE_CATEGORIES,

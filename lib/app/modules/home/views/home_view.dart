@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:ecom_delivery_flutter/app/api_providers/company_data.dart';
 import 'package:ecom_delivery_flutter/app/models/dashboard_model.dart';
+import 'package:ecom_delivery_flutter/app/modules/claude_connect/views/claude_connect_view.dart';
 import 'package:ecom_delivery_flutter/app/modules/home/views/widgets/dashboard_menu_sections.dart';
 import 'package:ecom_delivery_flutter/app/routes/app_pages.dart';
 import 'package:ecom_delivery_flutter/app/services/auth_service.dart';
@@ -85,60 +86,27 @@ class HomeView extends GetView<HomeController> {
             elevation: 0,
             backgroundColor: const Color(0xFF111213),
             iconTheme: const IconThemeData(color: Colors.white),
-            title: ElevatedButton.icon(
-              onPressed: () {
-                Get.toNamed(Routes.CASH_CALCULATOR);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: Colors.black,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                elevation: 0,
-              ),
-              icon:  SizedBox(
-                height: 16,
-                width: 16,
-                child: DashboardMenuIcon(
-                  asset: '$kDashboardIconDir/calculator.png',
-                ),
-              ),
-              label: const Text(
-                'ক্যালকুলেটর',
-                style: TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 11,
-                    color: Colors.black),
-              ),
-            ),
+            titleSpacing: 4,
+            title: const _CalculatorButton(),
             actions: [
               const _PackagePurchasePrompt(),
-              InkWell(
-                onTap: () {
-                  Get.toNamed(Routes.SELLER_CUSTOMER_LIST_VIEW);
-                },
-                child: Container(
-                  height: 46,
-                  width: 46,
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child:   DashboardMenuIcon(
+              _AppBarButton(
+                tooltip: 'Claude',
+                onTap: () => Get.toNamed(Routes.CLAUDE_CONNECT),
+                child: const ClaudeIcon(),
+              ),
+              const SizedBox(width: 8),
+              _AppBarButton(
+                tooltip: 'কাস্টমার',
+                onTap: () => Get.toNamed(Routes.SELLER_CUSTOMER_LIST_VIEW),
+                child: DashboardMenuIcon(
                   asset: '$kDashboardIconDir/customers.png',
                 ),
-                ),
               ),
-              SizedBox(
-                width: 10,
-              ),
+              const SizedBox(width: 8),
               Obx(
                 () => Padding(
-                  padding: const EdgeInsets.only(right: 10),
+                  padding: const EdgeInsets.only(right: 8),
                   child: InkWell(
                     onTap: () async {
                       await controller.refreshUnreadCount();
@@ -149,8 +117,8 @@ class HomeView extends GetView<HomeController> {
                       clipBehavior: Clip.none,
                       children: [
                         Container(
-                          height: 46,
-                          width: 46,
+                          height: _AppBarButton.size,
+                          width: _AppBarButton.size,
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color: Colors.white,
@@ -196,25 +164,15 @@ class HomeView extends GetView<HomeController> {
                   ),
                 ),
               ),
-              Container(
-                margin: const EdgeInsets.only(right: 14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: const Color(0xFF2F3033),
-                  ),
-                ),
-                child: IconButton(
-                  onPressed: () {
-                    Get.toNamed(Routes.NOTIFICATIONVIEW);
-                  },
-                  icon: Icon(
-                    Icons.notifications_none_rounded,
-                    color: Colors.green,
-                  ),
+              _AppBarButton(
+                tooltip: 'নোটিফিকেশন',
+                onTap: () => Get.toNamed(Routes.NOTIFICATIONVIEW),
+                child: const Icon(
+                  Icons.notifications_none_rounded,
+                  color: Colors.green,
                 ),
               ),
+              const SizedBox(width: 10),
             ],
           ),
           body: dashboard == null
@@ -350,6 +308,96 @@ class HomeView extends GetView<HomeController> {
                 ),
         );
       }),
+    );
+  }
+}
+
+/// White square button of the home bar. Sized so four fit on a 320 px phone.
+class _AppBarButton extends StatelessWidget {
+  const _AppBarButton({
+    required this.tooltip,
+    required this.onTap,
+    required this.child,
+  });
+
+  static const double size = 40;
+
+  final String tooltip;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          height: size,
+          width: size,
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Shows its name when there is room for it, and only the icon otherwise.
+class _CalculatorButton extends StatelessWidget {
+  const _CalculatorButton();
+
+  static const TextStyle _labelStyle = TextStyle(
+    fontWeight: FontWeight.w900,
+    fontSize: 11,
+    color: Colors.black,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    void open() => Get.toNamed(Routes.CASH_CALCULATOR);
+    const label = 'ক্যালকুলেটর';
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final text = TextPainter(
+          text: TextSpan(
+            text: label,
+            style: DefaultTextStyle.of(context).style.merge(_labelStyle),
+          ),
+          textDirection: TextDirection.ltr,
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        final fits = text.width + 48 <= constraints.maxWidth;
+        text.dispose();
+
+        final icon = DashboardMenuIcon(
+          asset: '$kDashboardIconDir/calculator.png',
+        );
+        if (!fits) {
+          return _AppBarButton(tooltip: label, onTap: open, child: icon);
+        }
+
+        return ElevatedButton.icon(
+          onPressed: open,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: Colors.black,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+            elevation: 0,
+          ),
+          icon: SizedBox(height: 16, width: 16, child: icon),
+          label: const Text(label, style: _labelStyle, maxLines: 1),
+        );
+      },
     );
   }
 }

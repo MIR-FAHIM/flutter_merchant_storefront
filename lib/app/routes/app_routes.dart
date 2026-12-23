@@ -14,6 +14,8 @@ abstract class Routes {
   static const PRODUCT_DETAILS = _Paths.PRODUCT_DETAILS;
   static const PRODUCT_EDIT = _Paths.PRODUCT_EDIT;
   static const PRODUCT_ADD = _Paths.PRODUCT_ADD;
+  static const READY_CATALOG = _Paths.READY_CATALOG;
+  static const CLAUDE_CONNECT = _Paths.CLAUDE_CONNECT;
   static const MARKETPLACE_CATEGORIES = _Paths.MARKETPLACE_CATEGORIES;
   static const NOTIFICATIONVIEW = _Paths.NOTIFICATIONVIEW;
   static const ALL_DELIVERY_ORDER = _Paths.ALL_DELIVERY_ORDER;
@@ -60,6 +62,8 @@ abstract class _Paths {
   static const PRODUCT_DETAILS = '/product/details';
   static const PRODUCT_EDIT = '/product/edit';
   static const PRODUCT_ADD = '/product/add';
+  static const READY_CATALOG = '/product/ready-catalog';
+  static const CLAUDE_CONNECT = '/claude';
   static const MARKETPLACE_CATEGORIES = '/seller/store-categories';
   static const SPLASHSCREEN = '/splashscreen';
   static const ORDER_SHOP_DETAIL = '/ORDER_SHOP_DETAIL';

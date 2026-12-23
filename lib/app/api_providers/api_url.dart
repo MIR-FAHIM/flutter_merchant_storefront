@@ -3,6 +3,12 @@ import 'package:ecom_delivery_flutter/app/api_providers/company_data.dart';
 class ApiClient {
   static const String baseUrl = CompanyData.baseUrl;
 
+  // Claude connector
+  static const String claudeConnector = '$baseUrl/api/mcp';
+  static const String claudeConnectorsPage =
+      'https://claude.ai/customize/connectors';
+  static const String claudeChat = 'https://claude.ai/new';
+
   static const String login = '$baseUrl/api/auth/login-seller';
   static const String sellerLogin = '$baseUrl/api/auth/login-seller';
   static const String createSeller = '$baseUrl/api/users/create-seller';
@@ -44,6 +50,12 @@ class ApiClient {
   static const String shopProductList = '$baseUrl/api/shops/products/';
   static const String sellerStoreProductList = '$baseUrl/api/seller/stores/';
   static const String sellerStoreCategories = '$baseUrl/api/seller/stores/';
+  static String readyCatalog(String storeId) =>
+      '$baseUrl/api/seller/stores/$storeId/product-catalog';
+  static String readyCatalogInfo(String storeId) =>
+      '${readyCatalog(storeId)}/info';
+  static String addFromReadyCatalog(String storeId) =>
+      '$baseUrl/api/seller/stores/$storeId/products/add-from-catalog';
   static const String brandsList = '$baseUrl/api/brands/list';
   static const String productCreate = '$baseUrl/api/products/create';
   static const String productImagesUpload =
