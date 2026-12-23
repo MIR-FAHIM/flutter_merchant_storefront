@@ -1,13 +1,14 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:ecom_delivery_flutter/app/api_providers/company_data.dart';
 import 'package:ecom_delivery_flutter/app/models/profile_model.dart';
 import 'package:ecom_delivery_flutter/app/modules/home/controllers/home_controller.dart';
 import 'package:ecom_delivery_flutter/app/routes/app_pages.dart';
 import 'package:ecom_delivery_flutter/app/services/auth_service.dart';
 import 'package:ecom_delivery_flutter/common/Color.dart';
+import 'package:ecom_delivery_flutter/common/custom_widget/app_version_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
 class ProfileView extends GetView<HomeController> {
@@ -260,8 +261,8 @@ class ProfileView extends GetView<HomeController> {
                     children: [
                       Icon(Icons.verified_user_outlined, size: 14, color: Colors.white.withOpacity(0.3)),
                       const SizedBox(width: 6),
-                      Text(
-                        'সংস্করণ ${CompanyData.appVersion}',
+                      AppVersionText(
+                        prefix: 'সংস্করণ',
                         style: TextStyle(
                           color: Colors.white.withOpacity(0.4),
                           fontSize: 12,
@@ -276,6 +277,72 @@ class ProfileView extends GetView<HomeController> {
             ),
           );
         }),
+      ),
+    );
+  }
+
+  /// Asks where the new photo comes from, then uploads it.
+  void _showPhotoSourceSheet(BuildContext context, {required bool cover}) {
+    Get.bottomSheet(
+      SafeArea(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          decoration: const BoxDecoration(
+            color: Color(0xFF1B1C1E),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                cover ? 'কভার ফটো পরিবর্তন' : 'প্রোফাইল ছবি পরিবর্তন',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                cover
+                    ? 'চওড়া ছবি ভালো দেখায় (যেমন দোকানের সামনের ছবি)।'
+                    : 'দোকানের লোগো বা আপনার ছবি দিন। গোল করে দেখানো হবে।',
+                style: const TextStyle(color: Colors.white60, fontSize: 12),
+              ),
+              const SizedBox(height: 12),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.photo_library_outlined, color: Color(0xFF2DD4BF)),
+                title: const Text('গ্যালারি থেকে বেছে নিন', style: TextStyle(color: Colors.white)),
+                onTap: () {
+                  Get.back();
+                  controller.changeShopPhoto(cover: cover, source: ImageSource.gallery);
+                },
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.photo_camera_outlined, color: Color(0xFF2DD4BF)),
+                title: const Text('ক্যামেরা দিয়ে তুলুন', style: TextStyle(color: Colors.white)),
+                onTap: () {
+                  Get.back();
+                  controller.changeShopPhoto(cover: cover, source: ImageSource.camera);
+                },
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -339,25 +406,113 @@ class ProfileView extends GetView<HomeController> {
                 ),
               ),
 
+              // Change cover photo
+              Positioned(
+                top: 10,
+                right: 10,
+                child: Obx(() {
+                  final uploading = controller.isUploadingBanner.value;
+                  return Material(
+                    color: Colors.black.withOpacity(0.55),
+                    borderRadius: BorderRadius.circular(20),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: uploading
+                          ? null
+                          : () => _showPhotoSourceSheet(context, cover: true),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (uploading)
+                              const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              )
+                            else
+                              const Icon(Icons.photo_camera_outlined, size: 16, color: Colors.white),
+                            const SizedBox(width: 6),
+                            Text(
+                              uploading ? 'আপলোড হচ্ছে...' : 'কভার পরিবর্তন',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+
               // Shop Logo / Avatar overlapping the banner bottom
               Positioned(
                 bottom: -32,
-                child: Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFF1B1C1E),
-                    border: Border.all(color: Colors.white.withOpacity(0.15), width: 2),
-                  ),
-                  child: CircleAvatar(
-                    radius: 34,
-                    backgroundColor: const Color(0xFF242731),
-                    backgroundImage: (logoUrl != null && logoUrl.isNotEmpty)
-                        ? CachedNetworkImageProvider(logoUrl)
-                        : null,
-                    child: (logoUrl == null || logoUrl.isEmpty)
-                        ? const Icon(Icons.storefront_rounded, size: 36, color: Colors.white70)
-                        : null,
+                child: GestureDetector(
+                  onTap: () {
+                    if (!controller.isUploadingLogo.value) {
+                      _showPhotoSourceSheet(context, cover: false);
+                    }
+                  },
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: const Color(0xFF1B1C1E),
+                          border: Border.all(color: Colors.white.withOpacity(0.15), width: 2),
+                        ),
+                        child: CircleAvatar(
+                          radius: 34,
+                          backgroundColor: const Color(0xFF242731),
+                          backgroundImage: (logoUrl != null && logoUrl.isNotEmpty)
+                              ? CachedNetworkImageProvider(logoUrl)
+                              : null,
+                          child: (logoUrl == null || logoUrl.isEmpty)
+                              ? const Icon(Icons.storefront_rounded, size: 36, color: Colors.white70)
+                              : null,
+                        ),
+                      ),
+                      // Spinner while the new picture uploads
+                      Obx(() => controller.isUploadingLogo.value
+                          ? Positioned.fill(
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.black.withOpacity(0.5),
+                                ),
+                                child: const Center(
+                                  child: SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                  ),
+                                ),
+                              ),
+                            )
+                          : const SizedBox.shrink()),
+                      // Camera badge: tap to change profile picture
+                      Positioned(
+                        right: 0,
+                        bottom: 2,
+                        child: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF14A38B),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: const Color(0xFF1B1C1E), width: 2),
+                          ),
+                          child: const Icon(Icons.photo_camera, size: 14, color: Colors.white),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

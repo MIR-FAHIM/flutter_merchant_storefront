@@ -6,6 +6,8 @@ import 'package:get/get.dart';
 import 'product_form_card.dart';
 import 'product_form_fields.dart';
 
+const _numberKeyboard = TextInputType.numberWithOptions(decimal: true);
+
 class ProductGeneralInfoTab extends GetWidget<ProductController> {
   const ProductGeneralInfoTab({super.key});
 
@@ -22,7 +24,8 @@ class ProductGeneralInfoTab extends GetWidget<ProductController> {
         title: 'ধাপ ১: সাধারণ তথ্য',
         children: [
           FormTextField(
-            label: 'পণ্যের নাম',
+            label: 'পণ্যের নাম *',
+            hintText: 'যেমন: খাঁটি ঝোলা গুড়',
             controller: controller.addNameController,
           ),
           Obx(() {
@@ -155,32 +158,155 @@ class ProductGeneralInfoTab extends GetWidget<ProductController> {
               ],
             );
           }),
-          FormTextField(
-            label: 'বিক্রয় মূল্য',
-            controller: controller.addPriceController,
-            keyboardType: TextInputType.number,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: FormTextField(
+                  label: 'বিক্রয় মূল্য *',
+                  hintText: '400',
+                  prefixText: '৳ ',
+                  controller: controller.addPriceController,
+                  keyboardType: _numberKeyboard,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: FormTextField(
+                  label: 'ক্রয় মূল্য',
+                  hintText: 'ঐচ্ছিক',
+                  prefixText: '৳ ',
+                  controller: controller.addPurchaseController,
+                  keyboardType: _numberKeyboard,
+                ),
+              ),
+            ],
           ),
+          _ProfitHint(controller: controller),
           FormTextField(
             label: 'বর্তমান স্টক',
+            hintText: 'কয়টি আছে, যেমন: 10',
             controller: controller.addStockController,
             keyboardType: TextInputType.number,
           ),
+          _UnitPicker(controller: controller),
           FormTextField(
-            label: 'ক্রয় মূল্য',
-            controller: controller.addPurchaseController,
-            keyboardType: TextInputType.number,
-          ),
-          FormTextField(
-            label: 'পরিমাপের একক (যেমন: pcs, kg)',
-            controller: controller.addUnitController,
-          ),
-          FormTextField(
-            label: 'ওজন',
+            label: 'ওজন (ঐচ্ছিক)',
+            hintText: 'শুধু সংখ্যা, যেমন: 1.5',
+            helperText: 'ডেলিভারি চার্জের জন্য। একক উপরে বেছে নিন।',
             controller: controller.addWeightController,
-            keyboardType: TextInputType.number,
+            keyboardType: _numberKeyboard,
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Shows "লাভ ৳40" under the prices so sellers see their margin at once.
+class _ProfitHint extends StatelessWidget {
+  const _ProfitHint({required this.controller});
+
+  final ProductController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: Listenable.merge([
+        controller.addPriceController,
+        controller.addPurchaseController,
+      ]),
+      builder: (context, _) {
+        final price = double.tryParse(
+          ProductController.cleanNumber(controller.addPriceController.text),
+        );
+        final cost = double.tryParse(
+          ProductController.cleanNumber(controller.addPurchaseController.text),
+        );
+        if (price == null || cost == null || cost <= 0) {
+          return const SizedBox.shrink();
+        }
+        final profit = price - cost;
+        final positive = profit >= 0;
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text(
+            positive
+                ? 'প্রতি ইউনিটে লাভ ৳${_amount(profit)}'
+                : 'সতর্কতা: বিক্রয় মূল্য ক্রয় মূল্যের চেয়ে ৳${_amount(-profit)} কম',
+            style: TextStyle(
+              color: positive ? const Color(0xFF34D399) : Colors.orangeAccent,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  String _amount(double value) =>
+      value == value.roundToDouble() ? value.toStringAsFixed(0) : value.toStringAsFixed(2);
+}
+
+/// One-tap unit chips plus a field for anything else.
+class _UnitPicker extends StatelessWidget {
+  const _UnitPicker({required this.controller});
+
+  final ProductController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: controller.addUnitController,
+      builder: (context, value, _) {
+        final current = value.text.trim().toLowerCase();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Text(
+                'পরিমাপের একক',
+                style: TextStyle(color: Colors.grey, fontSize: 13),
+              ),
+            ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: ProductController.quickUnits.map((unit) {
+                final selected = current == unit.key;
+                return ChoiceChip(
+                  label: Text('${unit.value} (${unit.key})'),
+                  selected: selected,
+                  showCheckmark: false,
+                  selectedColor: const Color(0xFF34D399),
+                  backgroundColor: const Color(0xFF111213),
+                  side: BorderSide(
+                    color: selected
+                        ? const Color(0xFF34D399)
+                        : const Color(0xFF2E3033),
+                  ),
+                  labelStyle: TextStyle(
+                    color: selected ? Colors.black : Colors.white70,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    fontSize: 13,
+                  ),
+                  onSelected: (_) {
+                    controller.addUnitController.text = unit.key;
+                  },
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 12),
+            FormTextField(
+              label: 'অন্য একক (তালিকায় না থাকলে)',
+              hintText: 'যেমন: হালি, গজ',
+              controller: controller.addUnitController,
+            ),
+          ],
+        );
+      },
     );
   }
 }

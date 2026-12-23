@@ -1,8 +1,13 @@
+import 'package:ecom_delivery_flutter/app/modules/claude_connect/views/claude_connect_view.dart';
 import 'package:ecom_delivery_flutter/app/modules/auth/login/bindings/login_binding.dart';
 import 'package:ecom_delivery_flutter/app/modules/auth/login/views/login_view.dart';
 import 'package:ecom_delivery_flutter/app/modules/auth/seller_register/bindings/seller_register_binding.dart';
 import 'package:ecom_delivery_flutter/app/modules/auth/seller_register/views/seller_register_view.dart';
 import 'package:ecom_delivery_flutter/app/modules/auth/seller_register/views/seller_registration_success_view.dart';
+import 'package:ecom_delivery_flutter/app/modules/cash_calculator/bindings/cash_calculator_binding.dart';
+import 'package:ecom_delivery_flutter/app/modules/qr_kit/bindings/qr_kit_binding.dart';
+import 'package:ecom_delivery_flutter/app/modules/qr_kit/views/qr_kit_view.dart';
+import 'package:ecom_delivery_flutter/app/modules/cash_calculator/views/cash_calculator_view.dart';
 import 'package:ecom_delivery_flutter/app/modules/baki/bindings/baki_binding.dart';
 import 'package:ecom_delivery_flutter/app/modules/baki/views/baki_khata_screen.dart';
 import 'package:ecom_delivery_flutter/app/modules/baki/views/customer_ledger_screen.dart';
@@ -30,6 +35,8 @@ import 'package:ecom_delivery_flutter/app/modules/product/view/add_product/produ
 import 'package:ecom_delivery_flutter/app/modules/product/view/product_details_view.dart';
 import 'package:ecom_delivery_flutter/app/modules/product/view/product_edit_view.dart';
 import 'package:ecom_delivery_flutter/app/modules/product/view/product_list_view.dart';
+import 'package:ecom_delivery_flutter/app/modules/ready_catalog/bindings/ready_catalog_binding.dart';
+import 'package:ecom_delivery_flutter/app/modules/ready_catalog/views/ready_catalog_view.dart';
 import 'package:ecom_delivery_flutter/app/modules/root/bindings/root_binding.dart';
 import 'package:ecom_delivery_flutter/app/modules/root/views/root_view.dart';
 import 'package:ecom_delivery_flutter/app/modules/seller_customers/bindings/seller_customer_binding.dart';
@@ -124,6 +131,15 @@ class AppPages {
       binding: ProductBinding(),
     ),
     GetPage(
+      name: _Paths.CLAUDE_CONNECT,
+      page: () => const ClaudeConnectView(),
+    ),
+    GetPage(
+      name: _Paths.READY_CATALOG,
+      page: () => const ReadyCatalogView(),
+      binding: ReadyCatalogBinding(),
+    ),
+    GetPage(
       name: _Paths.MARKETPLACE_CATEGORIES,
       page: () => const MarketplaceCategoriesView(),
       binding: ProductBinding(),
@@ -202,6 +218,16 @@ class AppPages {
       name: _Paths.SHOP_CASH_FLOW_REPORT,
       page: () => const ShopCashFlowReportScreen(),
       binding: ShopCashFlowBinding(),
+    ),
+    GetPage(
+      name: _Paths.CASH_CALCULATOR,
+      page: () => const CashCalculatorView(),
+      binding: CashCalculatorBinding(),
+    ),
+    GetPage(
+      name: _Paths.QR_KIT,
+      page: () => const QrKitView(),
+      binding: QrKitBinding(),
     ),
     GetPage(
       name: _Paths.CASH_FLOW_GUIDE,

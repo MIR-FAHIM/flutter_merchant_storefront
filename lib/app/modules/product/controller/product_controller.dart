@@ -29,9 +29,9 @@ class ProductController extends GetxController {
   final TextEditingController addSlugController = TextEditingController();
   final TextEditingController addPriceController = TextEditingController();
   final TextEditingController addStockController = TextEditingController(text: '0');
-  final TextEditingController addPurchaseController = TextEditingController(text: '0');
+  final TextEditingController addPurchaseController = TextEditingController();
   final TextEditingController addUnitController = TextEditingController(text: 'pcs');
-  final TextEditingController addWeightController = TextEditingController(text: '0');
+  final TextEditingController addWeightController = TextEditingController();
   final TextEditingController addShortDescriptionController = TextEditingController();
   final TextEditingController addDescriptionController = TextEditingController();
   final TextEditingController addDiscountController = TextEditingController(text: '0');
@@ -180,9 +180,9 @@ class ProductController extends GetxController {
     addSlugController.clear();
     addPriceController.clear();
     addStockController.text = '0';
-    addPurchaseController.text = '0';
+    addPurchaseController.clear();
     addUnitController.text = 'pcs';
-    addWeightController.text = '0';
+    addWeightController.clear();
     addShortDescriptionController.clear();
     addDescriptionController.clear();
     addDiscountController.text = '0';
@@ -249,35 +249,95 @@ class ProductController extends GetxController {
     editSelectedImages.clear();
   }
 
+  /// Units sellers pick most, shown as one-tap chips on the form.
+  static const List<MapEntry<String, String>> quickUnits = [
+    MapEntry('pcs', 'পিস'),
+    MapEntry('kg', 'কেজি'),
+    MapEntry('gm', 'গ্রাম'),
+    MapEntry('ltr', 'লিটার'),
+    MapEntry('ml', 'মিলি'),
+    MapEntry('dozen', 'ডজন'),
+    MapEntry('packet', 'প্যাকেট'),
+    MapEntry('box', 'বক্স'),
+  ];
+
+  /// Reads a number the way sellers type it: "10 Kg", "৪০০", "1,200 tk".
+  /// Returns '' when there is no number in the text.
+  static String cleanNumber(String raw, {bool wholeNumber = false}) {
+    const bangla = '০১২৩৪৫৬৭৮৯';
+    final buffer = StringBuffer();
+    for (final rune in raw.trim().runes) {
+      final char = String.fromCharCode(rune);
+      final index = bangla.indexOf(char);
+      buffer.write(index >= 0 ? index.toString() : char);
+    }
+    final text = buffer.toString().replaceAll(',', '');
+    final match = RegExp(r'\d+(?:\.\d+)?').firstMatch(text);
+    if (match == null) return '';
+    final value = match.group(0)!;
+    if (!wholeNumber) return value;
+    return (double.tryParse(value) ?? 0).floor().toString();
+  }
+
+  /// Checks one step of the add-product form. Returns a Bangla message for
+  /// the first problem, or null when the step is fine.
+  String? validateProductAddStep(int step) {
+    if (step == 0) {
+      if (addNameController.text.trim().isEmpty) {
+        return 'পণ্যের নাম লিখুন।';
+      }
+      if (addSelectedCategoryId.value.isEmpty) {
+        return 'একটি ক্যাটাগরি নির্বাচন করুন।';
+      }
+      final price = double.tryParse(cleanNumber(addPriceController.text)) ?? 0;
+      if (price <= 0) {
+        return 'সঠিক বিক্রয় মূল্য লিখুন (যেমন: 400)।';
+      }
+      if (addUnitController.text.trim().length > 20) {
+        return 'পরিমাপের একক ছোট করে লিখুন (যেমন: kg, pcs)।';
+      }
+    }
+    if (step == 1 && addSelectedImages.isEmpty) {
+      return 'পণ্যের কমপক্ষে একটি ছবি যোগ করুন।';
+    }
+    return null;
+  }
+
+  /// Validates the current step; on success clears old errors so a stale
+  /// message from an earlier try does not stay on screen.
+  bool canLeaveProductAddStep(int step) {
+    final problem = validateProductAddStep(step);
+    addProductError.value = problem ?? '';
+    return problem == null;
+  }
+
   Future<void> submitProductAddForm() async {
+    for (final step in [0, 1]) {
+      final problem = validateProductAddStep(step);
+      if (problem != null) {
+        addProductError.value = problem;
+        return;
+      }
+    }
+
     final productName = addNameController.text.trim();
     final categoryId = addSelectedCategoryId.value;
-
-    if (productName.isEmpty || categoryId.isEmpty) {
-      addProductError.value = 'অনুগ্রহ করে পণ্যের নাম এবং ক্যাটাগরি পূরণ করুন।';
-      return;
-    }
-
-    if (addPriceController.text.trim().isEmpty ||
-        addStockController.text.trim().isEmpty) {
-      addProductError.value = 'অনুগ্রহ করে বিক্রয় মূল্য এবং বর্তমান স্টক দিন।';
-      return;
-    }
+    final stock = cleanNumber(addStockController.text, wholeNumber: true);
 
     final created = await createSellerProduct(
       name: productName,
       categoryId: categoryId,
-      unitPrice: addPriceController.text.trim(),
-      currentStock: addStockController.text.trim(),
+      unitPrice: cleanNumber(addPriceController.text),
+      currentStock: stock.isEmpty ? '0' : stock,
       brandId: addSelectedBrandId.value.isNotEmpty
           ? addSelectedBrandId.value
           : null,
-      purchasePrice: addPurchaseController.text.trim(),
+      purchasePrice: cleanNumber(addPurchaseController.text),
       unit: addUnitController.text.trim(),
-      weight: addWeightController.text.trim(),
+      weight: cleanNumber(addWeightController.text),
       shortDescription: addShortDescriptionController.text.trim(),
       description: addDescriptionController.text.trim(),
-      discount: addDiscountController.text.trim(),
+      discount: cleanNumber(addDiscountController.text),
       discountType: addSelectedDiscountType.value,
       todaysDeal: addTodaysDeal.value,
       published: addPublished.value,
@@ -1006,7 +1066,7 @@ class ProductController extends GetxController {
       final Map<String, String> fields = {
         'name': name.trim(),
         'category_id': categoryId,
-        'added_by': userId,
+        'added_by': 'seller',
         'user_id': userId,
         'shop_id': selectedStoreId.value,
         'description': description?.trim() ?? '',

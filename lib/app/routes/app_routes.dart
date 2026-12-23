@@ -14,6 +14,8 @@ abstract class Routes {
   static const PRODUCT_DETAILS = _Paths.PRODUCT_DETAILS;
   static const PRODUCT_EDIT = _Paths.PRODUCT_EDIT;
   static const PRODUCT_ADD = _Paths.PRODUCT_ADD;
+  static const READY_CATALOG = _Paths.READY_CATALOG;
+  static const CLAUDE_CONNECT = _Paths.CLAUDE_CONNECT;
   static const MARKETPLACE_CATEGORIES = _Paths.MARKETPLACE_CATEGORIES;
   static const NOTIFICATIONVIEW = _Paths.NOTIFICATIONVIEW;
   static const ALL_DELIVERY_ORDER = _Paths.ALL_DELIVERY_ORDER;
@@ -40,6 +42,8 @@ abstract class Routes {
   static const CUSTOMER_LEDGER = _Paths.CUSTOMER_LEDGER;
   static const SHOP_CASH_FLOW_REPORT = _Paths.SHOP_CASH_FLOW_REPORT;
   static const CASH_FLOW_GUIDE = _Paths.CASH_FLOW_GUIDE;
+  static const CASH_CALCULATOR = _Paths.CASH_CALCULATOR;
+  static const QR_KIT = _Paths.QR_KIT;
   static const CHALLENGES_LIST = _Paths.CHALLENGES_LIST;
   static const CHALLENGE_CREATE = _Paths.CHALLENGE_CREATE;
   static const CHALLENGE_DETAILS = _Paths.CHALLENGE_DETAILS;
@@ -58,6 +62,8 @@ abstract class _Paths {
   static const PRODUCT_DETAILS = '/product/details';
   static const PRODUCT_EDIT = '/product/edit';
   static const PRODUCT_ADD = '/product/add';
+  static const READY_CATALOG = '/product/ready-catalog';
+  static const CLAUDE_CONNECT = '/claude';
   static const MARKETPLACE_CATEGORIES = '/seller/store-categories';
   static const SPLASHSCREEN = '/splashscreen';
   static const ORDER_SHOP_DETAIL = '/ORDER_SHOP_DETAIL';
@@ -82,6 +88,8 @@ abstract class _Paths {
   static const CUSTOMER_LEDGER = '/seller/baki-khata/ledger';
   static const SHOP_CASH_FLOW_REPORT = '/seller/reports/cash-flow';
   static const CASH_FLOW_GUIDE = '/seller/reports/cash-flow/guide';
+  static const CASH_CALCULATOR = '/seller/cash-calculator';
+  static const QR_KIT = '/seller/qr-kit';
   static const CHALLENGES_LIST = '/seller/challenges';
   static const CHALLENGE_CREATE = '/seller/challenges/create';
   static const CHALLENGE_DETAILS = '/seller/challenges/details';

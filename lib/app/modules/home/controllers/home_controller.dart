@@ -6,6 +6,8 @@ import 'package:ecom_delivery_flutter/app/repositories/auth_repositories.dart';
 import 'package:ecom_delivery_flutter/app/repositories/delivery_rep.dart';
 import 'package:ecom_delivery_flutter/app/modules/shop_chat/repositories/shop_chat_repository.dart';
 import 'package:ecom_delivery_flutter/app/repositories/product_rep.dart';
+import 'package:ecom_delivery_flutter/app/repositories/shop_branding_repository.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:get/get.dart';
@@ -39,6 +41,8 @@ class HomeController extends GetxController {
   final box = GetStorage().obs;
   final contactsResult = <Contact>[].obs;
   final profileData = ProfileData().obs;
+  final isUploadingLogo = false.obs;
+  final isUploadingBanner = false.obs;
   final unreadChatCount = 0.obs;
   final isUnreadChatCountLoading = false.obs;
   final shopSummary = Rxn<ShopSummary>();
@@ -176,6 +180,70 @@ class HomeController extends GetxController {
     // TODO: implement onReady
 
     super.onReady();
+  }
+
+  /// Picks a photo and saves it as the shop's profile picture (logo) or
+  /// cover photo (banner), then reloads the profile to show it.
+  Future<void> changeShopPhoto({
+    required bool cover,
+    required ImageSource source,
+  }) async {
+    final storeId = profileData.value.shop?.id?.toString() ?? '';
+    if (storeId.isEmpty) {
+      Get.snackbar('দোকান পাওয়া যায়নি', 'প্রোফাইল রিফ্রেশ করে আবার চেষ্টা করুন।',
+          snackPosition: SnackPosition.BOTTOM);
+      return;
+    }
+
+    final busy = cover ? isUploadingBanner : isUploadingLogo;
+    if (busy.value) return;
+
+    final XFile? image = await ImagePicker().pickImage(
+      source: source,
+      // Phone photos are huge; this keeps uploads fast and under 5 MB.
+      maxWidth: cover ? 1600 : 800,
+      maxHeight: cover ? 900 : 800,
+      imageQuality: 85,
+    );
+    if (image == null) return;
+
+    busy.value = true;
+    try {
+      final response = await ShopBrandingRepository().uploadPhoto(
+        storeId: storeId,
+        image: image,
+        cover: cover,
+      );
+      final status = response['status_code'] is int ? response['status_code'] as int : 500;
+      final body = response['body'];
+      final ok = status >= 200 && status < 300 && body is Map && body['status'] == 'success';
+
+      if (ok) {
+        getProfile();
+        Get.snackbar(
+          'সফল',
+          cover ? 'কভার ফটো পরিবর্তন হয়েছে' : 'প্রোফাইল ছবি পরিবর্তন হয়েছে',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      } else {
+        var message = 'ছবি আপলোড করা যায়নি। আবার চেষ্টা করুন।';
+        if (body is Map) {
+          final errors = body['errors'];
+          if (errors is Map && errors.isNotEmpty) {
+            final first = errors.values.first;
+            message = first is List && first.isNotEmpty ? first.first.toString() : first.toString();
+          } else if (body['message'] != null) {
+            message = body['message'].toString();
+          }
+        }
+        Get.snackbar('আপলোড ব্যর্থ', message, snackPosition: SnackPosition.BOTTOM);
+      }
+    } catch (e) {
+      Get.snackbar('আপলোড ব্যর্থ', 'ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।',
+          snackPosition: SnackPosition.BOTTOM);
+    } finally {
+      busy.value = false;
+    }
   }
 
   getProfile() {

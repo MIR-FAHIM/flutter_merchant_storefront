@@ -161,10 +161,36 @@ class BakiController extends GetxController {
     return fallback;
   }
 
+  /// Accepts `{data: {...summary}}`, `{data: [...customers], total_...: x}`
+  /// and a summary at the top level of the body.
+  static BakiSummaryData? parseSummaryBody(dynamic body) {
+    if (body is! Map) return null;
+    final map = Map<String, dynamic>.from(body);
+    final data = map['data'];
+
+    if (data is Map) {
+      final dataMap = Map<String, dynamic>.from(data);
+      // Paginated customer list returned directly as `data`.
+      if (dataMap['data'] is List &&
+          !dataMap.keys.any((k) => k.contains('customer'))) {
+        return BakiSummaryData.fromJson({...map, 'customers': dataMap['data']});
+      }
+      return BakiSummaryData.fromJson(dataMap);
+    }
+    if (data is List) {
+      return BakiSummaryData.fromJson({...map, 'customers': data});
+    }
+    return BakiSummaryData.fromJson(map);
+  }
+
   Future<void> loadBakiSummary({String? query, bool showLoading = true}) async {
     final storeId = currentStoreId;
     if (storeId.isEmpty) {
       debugPrint('No store ID available for Baki summary');
+      Get.showSnackbar(Ui.ErrorSnackBar(
+        title: 'common.error'.tr,
+        message: 'No store selected. Please re-login and try again.',
+      ));
       return;
     }
 
@@ -181,13 +207,8 @@ class BakiController extends GetxController {
       final body = response['body'];
 
       if (statusCode >= 200 && statusCode < 300) {
-        if (body is Map && body['data'] is Map) {
-          bakiSummary.value = BakiSummaryData.fromJson(
-            Map<String, dynamic>.from(body['data']),
-          );
-        } else {
-          bakiSummary.value = null;
-        }
+        debugPrint('Baki summary response: $body');
+        bakiSummary.value = parseSummaryBody(body);
       } else {
         final message = _extractErrorMessage(body, 'Failed to fetch Baki summary');
         Get.showSnackbar(Ui.ErrorSnackBar(

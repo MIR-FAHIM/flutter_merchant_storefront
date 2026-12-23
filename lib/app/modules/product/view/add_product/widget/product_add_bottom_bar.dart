@@ -51,6 +51,7 @@ class ProductAddBottomBar extends GetWidget<ProductController> {
                         Expanded(
                           child: OutlinedButton(
                             onPressed: () {
+                              controller.addProductError.value = '';
                               tabController.animateTo(currentStep - 1);
                             },
                             style: OutlinedButton.styleFrom(
@@ -74,7 +75,11 @@ class ProductAddBottomBar extends GetWidget<ProductController> {
                               ? null
                               : () {
                                   if (currentStep < 3) {
-                                    tabController.animateTo(currentStep + 1);
+                                    if (controller
+                                        .canLeaveProductAddStep(currentStep)) {
+                                      FocusScope.of(context).unfocus();
+                                      tabController.animateTo(currentStep + 1);
+                                    }
                                   } else {
                                     controller.submitProductAddForm();
                                   }

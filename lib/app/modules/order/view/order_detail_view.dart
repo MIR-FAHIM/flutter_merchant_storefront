@@ -292,6 +292,11 @@ class OrderDetailView extends GetView<OrderController> {
                 const SizedBox(height: 10),
                 _FinancialSummaryCard(order: order, item: item),
 
+                if (order != null) ...[
+                  const SizedBox(height: 12),
+                  _BakiActionCard(order: order, controller: controller),
+                ],
+
                 const SizedBox(height: 20),
 
                 // 7. ORDER ACTIVITY & METADATA
@@ -2461,6 +2466,344 @@ class _ErrorBanner extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ==========================================
+// BAKI (DUE) ACTION
+// ==========================================
+class _BakiActionCard extends StatelessWidget {
+  const _BakiActionCard({required this.order, required this.controller});
+
+  final OrderInfo order;
+  final OrderController controller;
+
+  static const Color _amber = Color(0xFFFBBF24);
+
+  @override
+  Widget build(BuildContext context) {
+    final status = (order.status ?? '').toLowerCase();
+    if (['cancelled', 'canceled', 'rejected', 'failed'].contains(status)) {
+      return const SizedBox.shrink();
+    }
+
+    final int? customerId = controller.bakiCustomerIdFor(order);
+
+    if (controller.isOrderInBaki(order)) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: const Color(0x1FF59E0B),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0x40F59E0B)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.history_edu_outlined, color: _amber, size: 20),
+            const SizedBox(width: 10),
+            const Expanded(
+              child: Text(
+                'This order is recorded in Baki Khata',
+                style: TextStyle(
+                  color: Color(0xFFFDE68A),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            if (customerId != null)
+              TextButton(
+                onPressed: () => Get.toNamed(
+                  Routes.CUSTOMER_LEDGER,
+                  arguments: {'customerId': customerId},
+                ),
+                child: const Text(
+                  'View Ledger',
+                  style: TextStyle(color: _amber, fontWeight: FontWeight.w800),
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+
+    if ((order.paymentStatus ?? '').toLowerCase() == 'paid') {
+      return const SizedBox.shrink();
+    }
+
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: _amber,
+          side: const BorderSide(color: _amber),
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+        onPressed: () {
+          if (customerId == null) {
+            Get.snackbar(
+              'Customer required',
+              'This order has no registered customer, so it cannot be added to Baki Khata.',
+              snackPosition: SnackPosition.BOTTOM,
+              backgroundColor: OrderDetailView.cardColor,
+              colorText: Colors.white,
+            );
+            return;
+          }
+          Get.bottomSheet(
+            _MarkAsBakiSheet(order: order, controller: controller),
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+          );
+        },
+        icon: const Icon(Icons.history_edu_outlined, size: 18),
+        label: const Text(
+          'Mark as Baki (Due)',
+          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+        ),
+      ),
+    );
+  }
+}
+
+class _MarkAsBakiSheet extends StatefulWidget {
+  const _MarkAsBakiSheet({required this.order, required this.controller});
+
+  final OrderInfo order;
+  final OrderController controller;
+
+  @override
+  State<_MarkAsBakiSheet> createState() => _MarkAsBakiSheetState();
+}
+
+class _MarkAsBakiSheetState extends State<_MarkAsBakiSheet> {
+  static const Color _amber = Color(0xFFFBBF24);
+
+  late final TextEditingController _amountController;
+  late final TextEditingController _noteController;
+  DateTime? _dueDate;
+  String? _amountError;
+
+  @override
+  void initState() {
+    super.initState();
+    final order = widget.order;
+    final double remaining = (order.total ?? 0) - (order.paidAmount ?? 0);
+    _amountController = TextEditingController(
+      text: remaining > 0 ? remaining.toStringAsFixed(2) : '',
+    );
+    final orderNum = order.orderNumber ?? (order.id != null ? 'ORD-${order.id}' : '');
+    _noteController = TextEditingController(
+      text: orderNum.isNotEmpty ? 'Order $orderNum' : '',
+    );
+  }
+
+  @override
+  void dispose() {
+    _amountController.dispose();
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  InputDecoration _decoration(String hint, {String? error}) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
+      errorText: error,
+      filled: true,
+      fillColor: const Color(0xFF141517),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: OrderDetailView.borderColor),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: OrderDetailView.borderColor),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: _amber),
+      ),
+    );
+  }
+
+  Future<void> _pickDueDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _dueDate ?? now.add(const Duration(days: 7)),
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 730)),
+      builder: (ctx, child) => Theme(
+        data: ThemeData.dark().copyWith(
+          colorScheme: const ColorScheme.dark(
+            primary: _amber,
+            onPrimary: Colors.black,
+            surface: OrderDetailView.cardColor,
+            onSurface: Colors.white,
+          ),
+        ),
+        child: child!,
+      ),
+    );
+    if (picked != null) setState(() => _dueDate = picked);
+  }
+
+  Future<void> _submit() async {
+    final amount = double.tryParse(_amountController.text.trim());
+    final unpaid = (widget.order.total ?? 0) - (widget.order.paidAmount ?? 0);
+    if (amount == null || amount <= 0) {
+      setState(() => _amountError = 'Enter a valid amount');
+      return;
+    }
+    if (unpaid > 0 && amount > unpaid + 0.001) {
+      setState(() => _amountError = 'Cannot exceed unpaid amount ${OrderDetailView.money(unpaid)}');
+      return;
+    }
+    setState(() => _amountError = null);
+
+    final ok = await widget.controller.markOrderAsBaki(
+      order: widget.order,
+      amount: amount,
+      dueDate: _dueDate,
+      note: _noteController.text,
+    );
+    if (ok && mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final customerName = (widget.order.customerName ?? widget.order.user?.name ?? 'Customer').trim();
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(18, 14, 18, 22),
+        decoration: const BoxDecoration(
+          color: OrderDetailView.cardColor,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Row(
+                children: [
+                  Icon(Icons.history_edu_outlined, color: _amber, size: 22),
+                  SizedBox(width: 8),
+                  Text(
+                    'Mark Order as Baki',
+                    style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'The amount will be added to $customerName\'s Baki Khata.',
+                style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 12.5),
+              ),
+              const SizedBox(height: 16),
+              const Text('Due amount (৳)',
+                  style: TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 6),
+              TextField(
+                controller: _amountController,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}'))],
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                decoration: _decoration('0.00', error: _amountError),
+              ),
+              const SizedBox(height: 12),
+              const Text('Due date (optional)',
+                  style: TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 6),
+              InkWell(
+                onTap: _pickDueDate,
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF141517),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: OrderDetailView.borderColor),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.event_outlined, color: Colors.white54, size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _dueDate == null ? 'Select due date' : OrderDetailView._formatDateOnly(_dueDate),
+                          style: TextStyle(
+                            color: _dueDate == null ? Colors.white38 : Colors.white,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                      ),
+                      if (_dueDate != null)
+                        GestureDetector(
+                          onTap: () => setState(() => _dueDate = null),
+                          child: const Icon(Icons.close, color: Colors.white54, size: 18),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text('Note',
+                  style: TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 6),
+              TextField(
+                controller: _noteController,
+                style: const TextStyle(color: Colors.white),
+                decoration: _decoration('Optional note'),
+              ),
+              const SizedBox(height: 18),
+              SizedBox(
+                width: double.infinity,
+                child: Obx(() {
+                  final busy = widget.controller.isMarkingBaki.value;
+                  return ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _amber,
+                      foregroundColor: Colors.black,
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    onPressed: busy ? null : _submit,
+                    icon: busy
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                          )
+                        : const Icon(Icons.check_rounded, size: 18),
+                    label: const Text('Confirm Baki',
+                        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),
+                  );
+                }),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
